@@ -1,9 +1,11 @@
 ﻿namespace DonationHub.Api.ViewModels.Campaign.Responses;
 
-public sealed record CampaignByIdAdminResponseViewModel(
+public sealed record OwnedCampaignInfoResponseViewModel(
     Guid Id,
-    string Title,
-    string Description,
+    string TitleAr,
+    string TitleEn,
+    string DescriptionAr,
+    string DescriptionEn,
     decimal GoalAmount,
     decimal RaisedAmount,
     string Currency,
@@ -12,8 +14,5 @@ public sealed record CampaignByIdAdminResponseViewModel(
     string? BannerFileName,
     string Status,
     byte[] RowVersion,
-    Guid CreatedByUserId,
-    string CategoryName,
-    double? ProgressPercent,
-    uint? DaysLeft
-    );
+    string CategoryNameAr,
+    string CategoryNameEn);

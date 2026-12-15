@@ -90,10 +90,10 @@ public class AuthController(ISender sender) : BaseController
 
 
     [Authorize]
-    [HttpGet("me/{id:guid}")]
-    public async Task<ActionResult<EndpointResponse<CurrentProfileViewModel>>> Me(Guid id, CancellationToken ct)
+    [HttpGet("me")]
+    public async Task<ActionResult<EndpointResponse<CurrentProfileViewModel>>> Me(CancellationToken ct)
     {
-        var result = await sender.Send(new GetCurrentProfileOrchestrator(id), ct);
+        var result = await sender.Send(new GetCurrentProfileOrchestrator(), ct);
         var response = ResultMapper.Map(result, dto =>
         {
             return new CurrentProfileViewModel(

@@ -1,6 +1,4 @@
-﻿using DonationHub.Domain.Entities;
-
-namespace DonationHub.Domain.Interfaces;
+﻿namespace DonationHub.Domain.Interfaces;
 
 public interface ICreatedAt
 {

@@ -5,16 +5,16 @@ using MediatR;
 namespace DonationHub.Application.Behaviors;
 
 // this behavior will apply for every command - query and transaction 
-public class ValidationBehavior<TReqeust, TResponse>( IEnumerable<IValidator<TReqeust>> validators ) 
-    : IPipelineBehavior<TReqeust, TResponse> 
-    where TReqeust : IRequest<TResponse>
+public class ValidationBehavior<TRequest, TResponse>( IEnumerable<IValidator<TRequest>> validators ) 
+    : IPipelineBehavior<TRequest, TResponse> 
+    where TRequest : IRequest<TResponse>
     where TResponse : RequestResponse, IRequestResponse<TResponse>
 {
-    public async Task<TResponse> Handle(TReqeust request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
+    public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
         if (validators.Any())
         {
-            var context = new ValidationContext<TReqeust>(request);
+            var context = new ValidationContext<TRequest>(request);
 
             var result = await Task.WhenAll(
                         validators.Select(async v => await

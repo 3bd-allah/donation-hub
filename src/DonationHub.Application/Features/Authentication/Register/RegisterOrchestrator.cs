@@ -26,7 +26,7 @@ public class RegisterOrchestratorHandler( IMediator mediator )
             request.FullName,
             request.Password,
             request.PreferredLanguage), cancellationToken);
-
+        
         return result.Success ?
             RequestResponse.Ok() :
             result.Errors.ToArray();

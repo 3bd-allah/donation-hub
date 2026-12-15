@@ -1,4 +1,5 @@
-﻿using DonationHub.Application.Abstractions.Messaging;
+﻿using DonationHub.Application.Abstractions.Authorization;
+using DonationHub.Application.Abstractions.Messaging;
 using DonationHub.Application.Abstractions.Persistence;
 using DonationHub.Application.Features.Campaigns.Common;
 using DonationHub.Application.Features.Categories.Queries.IsExist;
@@ -25,18 +26,22 @@ public sealed record UpdateCampaignCommand(
 public sealed class UpdateCampaignCommandHandler(
     IMediator mediator,
     IBaseRepository<Campaign> repository, 
-    TimeProvider timeProvider) : ICommandHandler<UpdateCampaignCommand, RequestResponse>
+    TimeProvider timeProvider,
+    ICampaignAuthorizationService campaignAuthorizationService) : ICommandHandler<UpdateCampaignCommand, RequestResponse>
 {
     public async Task<RequestResponse> Handle(UpdateCampaignCommand request, CancellationToken cancellationToken)
     {
+        var campaign = await repository.GetByIdAsync(request.Id, cancellationToken);
+        if (campaign is null)
+            return CampaignErrors.NotFound;
+
+        var allowed = await campaignAuthorizationService.CanManageAsync(campaign);
+        if(!allowed)
+            return CampaignErrors.NotFound;
 
         var result = await mediator.Send(new IsCategoryExistQuery(request.CategoryId), cancellationToken);
          if (!result.Success)
             return result.Errors.ToArray();
-
-        var campaign = await repository.GetByIdAsync(request.Id, cancellationToken);
-        if (campaign is null)
-            return CampaignErrors.NotFound;
 
         // detect conflict if already exist, otherwise detected when SaveChanges
         if (!campaign.RowVersion.SequenceEqual(request.RowVersion)) 

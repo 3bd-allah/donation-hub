@@ -129,7 +129,7 @@ public class Campaign : Entity, ISoftDeletable, IAuditable
         string? bannerFileName,
         DateTimeOffset utcNow)
     {
-        TitleAr = string.IsNullOrEmpty(titleAr) ? TitleAr : titleAr;
+        TitleAr = string.IsNullOrEmpty(titleAr) ? TitleAr : titleAr;    
         TitleEn = string.IsNullOrEmpty(titleEn) ? TitleEn : titleEn;
         DescriptionAr = string.IsNullOrEmpty(descriptionAr) ? DescriptionAr : descriptionAr;
         DescriptionEn = string.IsNullOrEmpty(descriptionEn) ? DescriptionEn : descriptionEn;
@@ -224,4 +224,7 @@ public class Campaign : Entity, ISoftDeletable, IAuditable
 
     public bool CheckCurrency(Money newGoalAmount)
         => newGoalAmount.Currency == RaisedAmount.Currency;
+
+    public bool CanUpdateOrDelete(Guid userId)
+        => CreatedByUserId == userId;
 }

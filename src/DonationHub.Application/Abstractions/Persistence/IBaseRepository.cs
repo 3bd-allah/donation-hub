@@ -1,4 +1,5 @@
-﻿using DonationHub.Domain.Primitives;
+﻿using DonationHub.Application.Shared.Paged;
+using DonationHub.Domain.Primitives;
 using System.Linq.Expressions;
 
 namespace DonationHub.Application.Abstractions.Persistence;
@@ -52,5 +53,11 @@ public interface IBaseRepository<TEntity> where TEntity : Entity
         Expression<Func<TEntity, TResult>> selectors,
         CancellationToken cancellationToken = default,
         bool ignoreQueryFilter = false);
+
+    Task<PagedResult<TResult>> GetPagedResultAsync<TResult>(
+        IQueryable<TResult> query,
+        int? pageNumber,
+        int? pageSize,
+        CancellationToken cancellationToken = default);
 
 }

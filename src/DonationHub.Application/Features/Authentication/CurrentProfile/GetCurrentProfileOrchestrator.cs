@@ -7,15 +7,19 @@ using MediatR;
 
 namespace DonationHub.Application.Features.Authentication.CurrentProfile;
 
-public sealed record GetCurrentProfileOrchestrator (Guid Id) 
+public sealed record GetCurrentProfileOrchestrator () 
     : IQuery<RequestResponse<CurrentProfileInfoDto>>;
 
-public sealed class GetCurrentProfileQueryHandler ( IMediator mediator )
-    : IQueryHandler<GetCurrentProfileOrchestrator, RequestResponse<CurrentProfileInfoDto>>
+public sealed class GetCurrentProfileQueryHandler ( 
+    IMediator mediator,
+    ICurrentUser currentUser)
+: IQueryHandler<GetCurrentProfileOrchestrator, RequestResponse<CurrentProfileInfoDto>>
 {
-    public async Task<RequestResponse<CurrentProfileInfoDto>> Handle(GetCurrentProfileOrchestrator request, CancellationToken cancellationToken)
+    public async Task<RequestResponse<CurrentProfileInfoDto>> Handle(
+        GetCurrentProfileOrchestrator request, 
+        CancellationToken cancellationToken)
     {
-        var userProfileResult = await mediator.Send(new GetUserByIdQuery(request.Id), cancellationToken);
+        var userProfileResult = await mediator.Send(new GetUserByIdQuery(currentUser.UserId), cancellationToken);
 
         if (!userProfileResult.Success )
             return userProfileResult.Errors.ToArray();

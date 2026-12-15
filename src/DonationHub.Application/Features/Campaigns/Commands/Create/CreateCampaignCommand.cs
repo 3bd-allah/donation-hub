@@ -7,6 +7,7 @@ using DonationHub.Application.Shared.ResultPattern;
 using DonationHub.Domain.Entities;
 using DonationHub.Domain.ValueObjects;
 using MediatR;
+using System.Security.Cryptography;
 
 namespace DonationHub.Application.Features.Campaigns.Commands.Create;
 
@@ -21,8 +22,8 @@ public sealed record CreateCampaignCommand(
         Guid CategoryId,
         string? BannerFileName) : ICommand<RequestResponse<Guid>>;
 
-// ====================================================================
-public sealed class CreateCampaignCommandHandler( 
+
+public sealed class CreateCampaignCommandHandler(
     IMediator mediator,
     IBaseRepository<Campaign> repository,
     ICurrentUser currentUser,

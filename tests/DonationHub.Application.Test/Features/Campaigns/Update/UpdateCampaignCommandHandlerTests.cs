@@ -1,4 +1,5 @@
 ﻿using AutoFixture;
+using DonationHub.Application.Abstractions.Authorization;
 using DonationHub.Application.Abstractions.Messaging;
 using DonationHub.Application.Abstractions.Persistence;
 using DonationHub.Application.Features.Campaigns.Commands.Update;
@@ -28,12 +29,16 @@ public class UpdateCampaignCommandHandlerTests
 
     private readonly DateTimeOffset _now = DateTimeOffset.UtcNow;
     private readonly FakeTimeProvider _timeProvider;
+
+    private readonly Mock<ICampaignAuthorizationService> _campaignAuthorizationServiceMock = new();
+    private readonly ICampaignAuthorizationService _campaignAuthorizationService;
     public UpdateCampaignCommandHandlerTests()
     {
         _mediator = _mediatorMock.Object;
         _repository = _repositoryMock.Object;
         _autoFixture = new Fixture();
         _timeProvider = new FakeTimeProvider(_now);
+        _campaignAuthorizationService = _campaignAuthorizationServiceMock.Object;
     }
 
     [Fact]
@@ -51,10 +56,14 @@ public class UpdateCampaignCommandHandlerTests
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(RequestResponse.Ok());
 
+        _campaignAuthorizationServiceMock.Setup(service => service.CanManageAsync(It.IsAny<Campaign>()))
+            .ReturnsAsync(true);    
+
         var handler = new UpdateCampaignCommandHandler(
             _mediator,
             _repository,
-            _timeProvider);
+            _timeProvider,
+            _campaignAuthorizationService);
 
         // Act
         var result = await handler.Handle(updateCommand, It.IsAny<CancellationToken>());
@@ -92,10 +101,13 @@ public class UpdateCampaignCommandHandlerTests
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(RequestResponse.Ok());
 
+        _campaignAuthorizationServiceMock.Setup(service => service.CanManageAsync(It.IsAny<Campaign>()))
+            .ReturnsAsync(true);
         var handler = new UpdateCampaignCommandHandler(
             _mediator,
             _repository,
-            _timeProvider);
+            _timeProvider,
+            _campaignAuthorizationService);
 
         // Act
         var result = await handler.Handle(updateCommand, It.IsAny<CancellationToken>());

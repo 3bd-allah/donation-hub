@@ -1,5 +1,5 @@
 ﻿using DonationHub.Application.Abstractions.Persistence;
-using DonationHub.Domain.Entities;
+using DonationHub.Application.Shared.Paged;
 using DonationHub.Domain.Primitives;
 using DonationHub.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -25,7 +25,7 @@ public class BaseRepository<TEntity>(AppDbContext context) : IBaseRepository<TEn
         => _dbSet.Remove(entity);
 
     public IQueryable<TEntity> GetAll() 
-        => _dbSet;
+        => _dbSet.AsNoTracking();
     
 
     public ValueTask<TEntity?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
@@ -114,5 +114,26 @@ public class BaseRepository<TEntity>(AppDbContext context) : IBaseRepository<TEn
         return query
             .Select(selectors)
             .ToListAsync(cancellationToken);
+    }
+
+    public async Task<PagedResult<TResult>> GetPagedResultAsync<TResult>(
+        IQueryable<TResult> query,
+        int? pageNumber,
+        int? pageSize,
+        CancellationToken ct = default)
+    {
+        var pagedResult = new PagedResult<TResult>()
+        {
+            PageSize = pageSize,
+            PageNumber = pageNumber,
+            TotalCount = await query.CountAsync(ct)
+        };
+
+        pagedResult.Items= await query
+                            .Skip((pagedResult.PageNumber!.Value - 1) * pagedResult.PageSize!.Value)
+                            .Take(pagedResult.PageSize.Value)
+                            .ToListAsync(ct);
+       
+        return pagedResult;
     }
 }

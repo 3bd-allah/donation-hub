@@ -1,29 +1,44 @@
 ﻿using DonationHub.Application.Abstractions.Messaging;
 using DonationHub.Application.Abstractions.Persistence;
 using DonationHub.Application.Features.Campaigns.Common;
+using DonationHub.Application.Shared.Paged;
 using DonationHub.Application.Shared.ResultPattern;
 using DonationHub.Domain.Entities;
 using DonationHub.Domain.Enums;
 
-namespace DonationHub.Application.Features.Campaigns.Queries.GetAllSuccessAdmin;
+namespace DonationHub.Application.Features.Campaigns.Queries.GetAllSuccess;
 
-public sealed record GetAllSuccessCampaignForAdminQuery : IQuery<RequestResponse<List<CampaignForAdminDto>>>;
+public sealed record GetAllSuccessCampaignForAdminQuery(
+    int? Page, // pagination
+    int? PageSize,
+    string? Search, // filter
+    Guid? CategoryId,
+    string? Status,
+    string? SortBy, // sorting
+    bool Descending) : IQuery<RequestResponse<PagedResult<CampaignForStaffDto>>>;
 
 
 public sealed class GetAllSuccessCampaignForAdminQueryHandler(
     IBaseRepository<Campaign> repository,
     TimeProvider timeProvider) :
-    IQueryHandler<GetAllSuccessCampaignForAdminQuery, RequestResponse<List<CampaignForAdminDto>>>
+    IQueryHandler<GetAllSuccessCampaignForAdminQuery, RequestResponse<PagedResult<CampaignForStaffDto>>>
 {
-    public async Task<RequestResponse<List<CampaignForAdminDto>>> Handle(
+    public async Task<RequestResponse<PagedResult<CampaignForStaffDto>>> Handle(
         GetAllSuccessCampaignForAdminQuery request, 
         CancellationToken cancellationToken)
     {
         var utcNow = timeProvider.GetUtcNow();
 
-        var result = await repository.GetAllAsync(
-            c => c.Status == CampaignStatus.Completed,
-            c => new CampaignForAdminDto
+        var query = repository.GetAll()
+            .Where(c => c.Status == CampaignStatus.Completed)
+            .ApplyPagingQueryFilter(
+                null,
+                request.Search,
+                request.CategoryId,
+                request.Status,
+                request.SortBy,
+                request.Descending
+            ).Select(c => new CampaignForStaffDto
             {
                 Id = c.Id,
                 TitleAr = c.TitleAr,
@@ -40,7 +55,13 @@ public sealed class GetAllSuccessCampaignForAdminQueryHandler(
                 RowVersion = c.RowVersion,
                 CreatedByUserId = c.CreatedByUserId,
                 Status = c.Status
-            }, cancellationToken);
+            });
+
+        var result = await repository.GetPagedResultAsync(
+            query,
+            request.Page,
+            request.PageSize,
+            cancellationToken);
 
         return result;
     }

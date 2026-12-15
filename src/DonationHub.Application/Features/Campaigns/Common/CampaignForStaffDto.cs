@@ -3,7 +3,7 @@ using DonationHub.Domain.ValueObjects;
 
 namespace DonationHub.Application.Features.Campaigns.Common;
 
-public sealed record CampaignForAdminDto
+public sealed record CampaignForStaffDto
 {
     public Guid Id { get; set; }
     public string TitleAr { get; init; } = string.Empty;

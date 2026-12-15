@@ -1,8 +1,13 @@
 ﻿using DonationHub.Application.Abstractions.Authentication;
+using DonationHub.Application.Abstractions.Authorization;
 using DonationHub.Application.Abstractions.Persistence;
 using DonationHub.Application.Options;
 using DonationHub.Domain.Constants;
 using DonationHub.Infrastructure.Authentication;
+using DonationHub.Infrastructure.Authorization;
+using DonationHub.Infrastructure.Authorization.Handlers;
+using DonationHub.Infrastructure.Authorization.Policies;
+using DonationHub.Infrastructure.Authorization.Requirements;
 using DonationHub.Infrastructure.Identity;
 using DonationHub.Infrastructure.Interceptors;
 using DonationHub.Infrastructure.Options;
@@ -11,6 +16,7 @@ using DonationHub.Infrastructure.Persistence.Seed;
 using DonationHub.Infrastructure.Repositories;
 using DonationHub.Infrastructure.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -26,7 +32,10 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructureServices(this IServiceCollection services, IConfiguration configuration)
     {
+        services.AddDistributedMemoryCache(options =>
+        {
 
+        });
         // Timezone configuration
         services.AddSingleton(TimeProvider.System);
 
@@ -98,7 +107,9 @@ public static class DependencyInjection
         services.AddScoped(typeof(IBaseRepository<>), typeof(BaseRepository<>));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
-        //Add Authentication and Authorization
+
+
+        //Add Authentication 
         services.AddAuthentication(options =>
         {
             options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -134,7 +145,16 @@ public static class DependencyInjection
             };
         });
 
+        // Resource-Based Authorization
+
+        services.AddScoped<IAuthorizationHandler, CampaignOwnershipHandler>();
+        services.AddScoped<ICampaignAuthorizationService, CampaignAuthorizationService>();
         
+        services.AddAuthorizationBuilder()
+            .AddPolicy(PolicyNames.CampaignOwner, policy =>
+            {
+                policy.AddRequirements(new CampaignOwnershipRequirement());
+            });
 
         return services;
     }

@@ -1,9 +1,4 @@
-﻿using DonationHub.Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace DonationHub.Domain.Primitives
+﻿namespace DonationHub.Domain.Primitives
 {
     public abstract class Entity : IEquatable<Entity>
     {

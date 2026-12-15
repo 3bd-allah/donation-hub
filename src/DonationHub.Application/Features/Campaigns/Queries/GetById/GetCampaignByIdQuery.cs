@@ -1,6 +1,7 @@
 ﻿using DonationHub.Application.Abstractions.Messaging;
 using DonationHub.Application.Abstractions.Persistence;
 using DonationHub.Application.Features.Campaigns.Common;
+using DonationHub.Application.Shared.Helpers;
 using DonationHub.Application.Shared.ResultPattern;
 using DonationHub.Domain.Constants;
 using DonationHub.Domain.Entities;
@@ -20,10 +21,9 @@ public sealed class GetCampaignByIdQueryHandler (
     public async Task<RequestResponse<CampaignDto>> Handle(GetCampaignByIdQuery request, CancellationToken cancellationToken)
     {
 
-        string preferredLanguage = Enum.TryParse(request.Language, out PreferredLanguage acceptLanguage) ?
-            acceptLanguage.ToString() :
-            WebApplicationConstants.DefaultPreferredLanguage;
-            
+        string preferredLanguage = Helpers.GetPreferredLanguage(request.Language);
+
+        bool isEnglish = preferredLanguage == WebApplicationConstants.DefaultPreferredLanguage;
 
         var utcNow = timeProvider.GetUtcNow();
         var result = await repository.FirstOrDefaultAsync(
@@ -31,15 +31,14 @@ public sealed class GetCampaignByIdQueryHandler (
             c => new CampaignDto
             {
                 Id = c.Id,
-                Title = preferredLanguage == "en"? c.TitleEn : c.TitleAr,
-                Description= preferredLanguage == "en" ? c.DescriptionEn : c.DescriptionAr,
+                Title = isEnglish ? c.TitleEn : c.TitleAr,
+                Description= isEnglish ? c.DescriptionEn : c.DescriptionAr,
                 BannerFileName = c.BannerFileName,
-                CategoryName = request.Language == "en" ? c.Category.NameEn : c.Category.NameAr,
+                CategoryName = isEnglish ? c.Category.NameEn : c.Category.NameAr,
                 CreatedAt = c.CreatedAt,
                 EndDate = c.EndDate,
                 GoalAmount = c.GoalAmount, 
-                RaisedAmount = c.RaisedAmount, 
-                RowVersion = c.RowVersion, 
+                RaisedAmount = c.RaisedAmount,
                 CreatedByUserId = c.CreatedByUserId,
                 Status = c.Status,
                 ProgressPercent = c.ProgressPercent,

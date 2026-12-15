@@ -16,4 +16,5 @@ public enum ExceptionType
     Conflict,
     UnprocessableEntity,
     Failure,
+    Unauthorized
 }

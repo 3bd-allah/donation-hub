@@ -33,14 +33,29 @@ public class DatabaseSeeder(
 
         if (!isTestersExist)
         {
-            var user = ApplicationUser.Create("user@test.com", "Test User", "en");
+            var donor = ApplicationUser.Create("user@test.com", "Test User", "en");
             var campaignManager = ApplicationUser.Create("manager@test.com", "Test Campaign Manager", "ar");
             
-            var result1 = await userManager.CreateAsync(user, "Testuser123!");
-            var result2 = await userManager.CreateAsync(campaignManager, "Testmanager123!");
-
+            var result1 = await userManager.CreateAsync(donor, "Testuser123!");
             EnsureSucceeded(result1);
+            var result2 = await userManager.CreateAsync(campaignManager, "Testmanager123!");
             EnsureSucceeded(result2);
+
+            if (!await userManager.IsInRoleAsync(donor, Roles.Donor.ToString()))
+            {
+                var result = await userManager.AddToRoleAsync(
+                    donor,
+                    Roles.Donor.ToString());
+                EnsureSucceeded(result);
+            }
+
+            if (!await userManager.IsInRoleAsync(campaignManager, Roles.CampaignManager.ToString()))
+            {
+                var result = await userManager.AddToRoleAsync(
+                    campaignManager,
+                    Roles.CampaignManager.ToString());
+                EnsureSucceeded(result);
+            }
         }
 
     }

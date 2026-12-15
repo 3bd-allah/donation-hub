@@ -2,7 +2,6 @@
 using DonationHub.Domain.Primitives;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace DonationHub.Api.Exceptions;
 
@@ -25,7 +24,7 @@ public sealed class GlobalExceptionHandler(IProblemDetailsService problemDetails
 
     private ProblemDetails MapExceptionToProblemDetails(Exception exception)
     {
-        if(exception is BaseException baseException)
+        if(exception is BaseException)
         {
             (int status, string message, string code) = MapException(exception);
 
@@ -59,6 +58,7 @@ public sealed class GlobalExceptionHandler(IProblemDetailsService problemDetails
             ExceptionType.NotFound => (StatusCodes.Status404NotFound, baseException.Message, baseException.Code),
             ExceptionType.UnprocessableEntity => (StatusCodes.Status422UnprocessableEntity, baseException.Message, baseException.Code),
             ExceptionType.Failure => (StatusCodes.Status500InternalServerError, baseException.Message, baseException.Code),
+            ExceptionType.Unauthorized => (StatusCodes.Status401Unauthorized, baseException.Message, baseException.Code),
             _=> (500, "Some thing went wrong", "Request Failed")
         };
     }
