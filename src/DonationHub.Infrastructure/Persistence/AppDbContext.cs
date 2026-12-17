@@ -14,6 +14,8 @@ public class AppDbContext (DbContextOptions<AppDbContext> options)
     public DbSet<Donation> Donations { get; set; }
     public DbSet<RefreshToken> RefreshTokens { get; set; }
 
+    public const string ReceiptNumberSequenceName = "ReceiptNumbers";
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         configurationBuilder.Properties<Enum>()
@@ -25,6 +27,11 @@ public class AppDbContext (DbContextOptions<AppDbContext> options)
         base.OnModelCreating(builder);
         builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
 
+        builder.HasSequence<long>(ReceiptNumberSequenceName)
+            .StartsAt(1)
+            .IncrementsBy(1);
+
     }
 
 }
+

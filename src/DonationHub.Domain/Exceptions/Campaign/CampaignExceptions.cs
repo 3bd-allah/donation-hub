@@ -20,5 +20,8 @@ public static class CampaignExceptions
     public static DomainException InActiveCampaign
         => new("Campaign.Status", "Campaign is completed or expired.", ExceptionType.Conflict);
 
+    public static DomainException NotActive
+        => new("Campaign.NotActive", "Campaign is not active or its end date has passed.", ExceptionType.Conflict);
+
 
 }

@@ -22,6 +22,8 @@ namespace DonationHub.Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.HasSequence("ReceiptNumbers");
+
             modelBuilder.Entity("DonationHub.Domain.Entities.Campaign", b =>
                 {
                     b.Property<Guid>("Id")
@@ -155,14 +157,16 @@ namespace DonationHub.Infrastructure.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("FailureReason")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("ReceiptFileName")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<int?>("ReceiptNumber")
-                        .HasColumnType("int");
+                    b.Property<string>("ReceiptNumber")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -175,7 +179,13 @@ namespace DonationHub.Infrastructure.Migrations
 
                     b.HasIndex("CampaignId");
 
+                    b.HasIndex("CreatedAt");
+
                     b.HasIndex("DonorUserId");
+
+                    b.HasIndex("ReceiptNumber")
+                        .IsUnique()
+                        .HasFilter("[ReceiptNumber] IS NOT NULL");
 
                     b.ToTable("Donations", (string)null);
                 });
@@ -466,7 +476,7 @@ namespace DonationHub.Infrastructure.Migrations
 
                             b1.HasKey("CampaignId");
 
-                            b1.ToTable("Campaigns", (string)null);
+                            b1.ToTable("Campaigns");
 
                             b1.WithOwner()
                                 .HasForeignKey("CampaignId");
@@ -493,7 +503,7 @@ namespace DonationHub.Infrastructure.Migrations
 
                             b1.HasKey("CampaignId");
 
-                            b1.ToTable("Campaigns", (string)null);
+                            b1.ToTable("Campaigns");
 
                             b1.WithOwner()
                                 .HasForeignKey("CampaignId");
@@ -510,7 +520,7 @@ namespace DonationHub.Infrastructure.Migrations
 
             modelBuilder.Entity("DonationHub.Domain.Entities.Donation", b =>
                 {
-                    b.HasOne("DonationHub.Domain.Entities.Campaign", null)
+                    b.HasOne("DonationHub.Domain.Entities.Campaign", "Campaign")
                         .WithMany()
                         .HasForeignKey("CampaignId")
                         .OnDelete(DeleteBehavior.NoAction)
@@ -542,7 +552,7 @@ namespace DonationHub.Infrastructure.Migrations
 
                             b1.HasKey("DonationId");
 
-                            b1.ToTable("Donations", (string)null);
+                            b1.ToTable("Donations");
 
                             b1.WithOwner()
                                 .HasForeignKey("DonationId");
@@ -550,6 +560,8 @@ namespace DonationHub.Infrastructure.Migrations
 
                     b.Navigation("Amount")
                         .IsRequired();
+
+                    b.Navigation("Campaign");
                 });
 
             modelBuilder.Entity("DonationHub.Domain.Entities.RefreshToken", b =>

@@ -1,6 +1,11 @@
-﻿using DonationHub.Api.Shared;
+using DonationHub.Api.Shared;
 using DonationHub.Api.ViewModels.Admin.Requests;
+using DonationHub.Api.ViewModels.Donation.Requests;
+using DonationHub.Api.ViewModels.Donation.Responses;
 using DonationHub.Application.Features.Authentication.CreateUser;
+using DonationHub.Application.Features.Donations.Commands.MarkSucceeded;
+using DonationHub.Application.Features.Donations.Queries.GetAllForAdmin;
+using DonationHub.Application.Shared.Paged;
 using DonationHub.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -25,6 +30,57 @@ namespace DonationHub.Api.Controllers
             var response = ResultMapper.Map(result,
                 successMessage: "User Created Successfully",
                 successStatusCode: 201);
+
+            return StatusCode(response.StatusCode, response);
+        }
+
+        [HttpGet("donations")]
+        public async Task<ActionResult> Donations([FromQuery] AdminDonationsFilterViewModel request, CancellationToken ct)
+        {
+            var result = await sender.Send(new GetAllDonationsForAdminQuery(
+                request.Page,
+                request.PageSize,
+                request.Status,
+                request.CampaignId,
+                request.DonorId,
+                request.From,
+                request.To,
+                request.SortBy,
+                request.Descending), ct);
+
+            var response = ResultMapper.Map(result,
+                res => new PagedResult<DonationListForAdminResponseViewModel>
+                {
+                    Items = res.Items.Select(dto => new DonationListForAdminResponseViewModel(
+                        dto.Id,
+                        dto.CampaignId,
+                        dto.CampaignTitleAr,
+                        dto.CampaignTitleEn,
+                        dto.DonorUserId,
+                        dto.Amount,
+                        dto.Currency,
+                        dto.Status.ToString(),
+                        dto.CreatedAt,
+                        dto.CompletedAt,
+                        dto.ReceiptNumber,
+                        dto.FailureReason)).ToList(),
+                    PageNumber = res.PageNumber,
+                    PageSize = res.PageSize,
+                    TotalCount = res.TotalCount
+                },
+                successStatusCode: StatusCodes.Status200OK);
+
+            return StatusCode(response.StatusCode, response);
+        }
+
+        [HttpPost("donations/{id:guid}/mark-succeeded")]
+        public async Task<ActionResult<EndpointResponse>> MarkDonationSucceeded(Guid id, CancellationToken ct)
+        {
+            var result = await sender.Send(new MarkDonationSucceededCommand(id), ct);
+
+            var response = ResultMapper.Map(result,
+                successMessage: "Donation marked as succeeded",
+                successStatusCode: StatusCodes.Status200OK);
 
             return StatusCode(response.StatusCode, response);
         }

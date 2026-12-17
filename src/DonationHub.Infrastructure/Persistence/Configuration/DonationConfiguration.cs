@@ -34,7 +34,19 @@ public class DonationConfiguration : IEntityTypeConfiguration<Donation>
             .IsRequired();
 
         builder.Property(d => d.ReceiptNumber)
+            .HasMaxLength(20)
             .IsRequired(false);
+
+        builder.HasIndex(d => d.ReceiptNumber)
+            .IsUnique()
+            .HasFilter("[ReceiptNumber] IS NOT NULL");
+
+        builder.Property(d => d.FailureReason)
+            .HasMaxLength(500);
+
+        builder.HasIndex(d => d.DonorUserId);
+        builder.HasIndex(d => d.CampaignId);
+        builder.HasIndex(d => d.CreatedAt);
 
         // Owned type configuration for Price
         builder.OwnsOne(d => d.Amount, money =>
@@ -59,7 +71,7 @@ public class DonationConfiguration : IEntityTypeConfiguration<Donation>
             .OnDelete(DeleteBehavior.NoAction)
             .IsRequired();
 
-        builder.HasOne<Campaign>()
+        builder.HasOne(d => d.Campaign)
             .WithMany()
             .HasForeignKey(d => d.CampaignId)
             .OnDelete(DeleteBehavior.NoAction)
@@ -67,3 +79,4 @@ public class DonationConfiguration : IEntityTypeConfiguration<Donation>
 
     }
 }
+

@@ -3,4 +3,5 @@
 public static class PolicyNames
 {
     public const string CampaignOwner = "CampaignOwner";
+    public const string DonationOwner = "DonationOwner";
 }

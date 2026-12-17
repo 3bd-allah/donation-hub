@@ -209,7 +209,7 @@ public class CampaignTests
         // Assert
         var exception = GetDomainException(act);
 
-        exception.Code.Should().Be("Campaign.Status");
+        exception.Code.Should().Be("Campaign.NotActive");
         exception.ExceptionType.Should()
             .Be(ExceptionType.Conflict);
     }
@@ -228,7 +228,7 @@ public class CampaignTests
         // Assert
         var exception = GetDomainException(act);
 
-        exception.Code.Should().Be("Campaign.Status");
+        exception.Code.Should().Be("Campaign.NotActive");
     }
 
     [Fact]
@@ -247,7 +247,7 @@ public class CampaignTests
         // Assert
         var exception = GetDomainException(act);
 
-        exception.Code.Should().Be("Campaign.EndDate");
+        exception.Code.Should().Be("Campaign.NotActive");
     }
 
     // --------------------------------------------------
@@ -534,6 +534,95 @@ public class CampaignTests
 
         // Assert
         daysLeft.Should().Be(0);
+    }
+
+    [Fact]
+    public void CanAcceptDonation_ShouldBeTrue_WhenActiveAndNotEnded()
+    {
+        var campaign = CreateCampaign(endDate: Now.AddDays(1));
+
+        campaign.CanAcceptDonation(Now).Should().BeTrue();
+    }
+
+    [Fact]
+    public void CanAcceptDonation_ShouldBeFalse_WhenEndDateEqualsNow()
+    {
+        var endDate = Now.AddDays(1);
+        var campaign = CreateCampaign(endDate: endDate);
+
+        campaign.CanAcceptDonation(endDate).Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData(CampaignStatus.Completed)]
+    [InlineData(CampaignStatus.Expired)]
+    public void CanAcceptDonation_ShouldBeFalse_WhenCampaignIsInFinalState(CampaignStatus finalStatus)
+    {
+        var campaign = CreateCampaign();
+        campaign.UpdateStatus(finalStatus);
+
+        campaign.CanAcceptDonation(Now).Should().BeFalse();
+    }
+
+    [Fact]
+    public void CompleteIfGoalReached_ShouldCompleteCampaign_WhenRaisedAmountEqualsGoal()
+    {
+        // Arrange
+        var campaign = CreateCampaign(goalAmount: 100m);
+        campaign.ApplySuccessfulDonation(CreateMoney(100m), Now);
+
+        // Act
+        var justCompleted = campaign.CompleteIfGoalReached();
+
+        // Assert
+        campaign.Status.Should().Be(CampaignStatus.Completed);
+        justCompleted.Should().BeFalse();
+    }
+
+    [Fact]
+    public void CompleteIfGoalReached_ShouldKeepCampaignActive_WhenGoalNotReached()
+    {
+        // Arrange
+        var campaign = CreateCampaign(goalAmount: 100m);
+        campaign.ApplySuccessfulDonation(CreateMoney(99.99m), Now);
+
+        // Act
+        var justCompleted = campaign.CompleteIfGoalReached();
+
+        // Assert
+        justCompleted.Should().BeFalse();
+        campaign.Status.Should().Be(CampaignStatus.Active);
+    }
+
+    [Fact]
+    public void CompleteIfGoalReached_ShouldReturnTrue_WhenGoalReachedByAnUpdatedGoal()
+    {
+        // Arrange
+        var campaign = CreateCampaign(goalAmount: 200m);
+        campaign.ApplySuccessfulDonation(CreateMoney(50m), Now);
+        campaign.UpdateGoalAmount(CreateMoney(50m));
+
+        // Act
+        var justCompleted = campaign.CompleteIfGoalReached();
+
+        // Assert
+        justCompleted.Should().BeTrue();
+        campaign.Status.Should().Be(CampaignStatus.Completed);
+    }
+
+    [Fact]
+    public void CompleteIfGoalReached_ShouldNotChangeExpiredCampaign()
+    {
+        // Arrange
+        var campaign = CreateCampaign(goalAmount: 100m);
+        campaign.UpdateStatus(CampaignStatus.Expired);
+
+        // Act
+        var justCompleted = campaign.CompleteIfGoalReached();
+
+        // Assert
+        justCompleted.Should().BeFalse();
+        campaign.Status.Should().Be(CampaignStatus.Expired);
     }
 }
 

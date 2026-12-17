@@ -94,6 +94,53 @@ The client sends the last version it received. The update flow compares it with 
 
 This is **optimistic** concurrency: simultaneous edits are allowed to proceed, and a conflict is detected when saving. It is suitable when collisions are relatively uncommon. **Pessimistic locking** is an alternative when contention is high or a workflow must reserve data while it is being processed; it can reduce conflicting writes but introduces lock contention, waiting, and possible deadlocks.
 
+### Donations core (Sprint 3, DON-01 to DON-08)
+
+| Method | Path | Access |
+| --- | --- | --- |
+| POST | `/api/v1/campaigns/{campaignId}/donations` | Donor, CampaignManager, Admin (rate-limit policy `donations`) |
+| GET | `/api/v1/donations/mine` | Any authenticated user (own donations only, paged) |
+| GET | `/api/v1/donations/{id}` | Owner or Admin. Another user's donation returns `404 Donation.NotFound`. |
+| GET | `/api/v1/admin/donations` | Admin. Filters: `status`, `campaignId`, `donorId`, `from`, `to`; paged |
+| POST | `/api/v1/admin/donations/{id}/mark-succeeded` | Admin. **Temporary stub, removed in Sprint 5.** |
+
+**Life of a donation.** A donation starts as `Pending`. It ends as `Succeeded` or `Failed`, and both are final (invariant 8). The rules live in the entities:
+- `Donation.Create` enforces invariant 3 (the campaign is Active and its EndDate is in the future) and invariant 4 (the amount is in range).
+- `Donation.MarkSucceeded` / `MarkFailed` only work from `Pending`.
+- `Campaign.CompleteIfGoalReached` enforces invariant 6 and never touches a final state.
+
+Handlers pre-check with `CanAcceptDonation`, `IsAmountInRange` and `CanChangeStatus`, and return Result errors. The entity still throws a `DomainException` as the last line of defense.
+
+**Amount range.** The limits come from `DonationOptions` (`MinAmount` 1.00, `MaxAmount` 10,000.00). **Both bounds are inclusive**, so 1.00 and 10,000.00 are accepted, while 0.99 and 10,000.01 return `422 Donation.AmountOutOfRange`. The validator does not check the range, because it is a business rule (422), not an input-shape error (400). Amounts are `decimal` and use the campaign's currency (one currency system-wide).
+
+**Success flow in one transaction (DON-07).** `MarkDonationSucceededCommand` is an `ITransaction`, so the `TransactionBehavior` wraps it in one explicit database transaction:
+1. The donation becomes `Succeeded`, with `CompletedAt` (from `TimeProvider`) and a `ReceiptNumber`.
+2. `RaisedAmount += Amount`.
+3. If `RaisedAmount >= GoalAmount`, the campaign becomes `Completed`.
+4. Commit.
+
+One `SaveChangesAsync` is already a transaction. An explicit one is needed here because the flow spans two database commands: an `ExecuteUpdateAsync` (which bypasses the change tracker) and a `SaveChangesAsync`. If anything fails, everything is rolled back, so the data is never half-updated.
+
+**Concurrency-safe RaisedAmount (DON-08): atomic `ExecuteUpdateAsync`.** `CampaignRepository.IncreaseRaisedAmountAsync` sends one statement:
+`UPDATE Campaigns SET RaisedAmount = RaisedAmount + @amount WHERE Id = @id`.
+- The database performs the read-modify-write itself, so the "two requests read 100, both write 110" race cannot happen.
+- The UPDATE's row lock is held until commit, which serializes concurrent success flows for the same campaign.
+- The campaign is loaded *after* the update, so the `Completed` check uses the post-update value.
+- *Trade-off vs. RowVersion + retry:* there are no `DbUpdateConcurrencyException` retries to write, and it behaves well under contention. The price is that the increment itself is a repository SQL update, not an entity method. The rule "RaisedAmount changes only when a donation moves to Succeeded" (invariant 5) is kept by the handler order: the donation transition must succeed first.
+- This was verified against SQL Server: two simultaneous success flows (10 + 20) produced `RaisedAmount = 30` and two different receipts.
+
+**Unique receipt numbers.** The format is `DN-{year}-{6-digit sequence}`, e.g. `DN-2026-000042`.
+- The sequence comes from the SQL Server SEQUENCE `dbo.ReceiptNumbers` (`NEXT VALUE FOR`), so two requests can never get the same value.
+- A filtered unique index on `Donations.ReceiptNumber` is a second line of defense.
+- The sequence is global, so it does not restart every year; uniqueness still holds because the year is part of the string.
+- Sequence values are not rolled back with a failed transaction, so gaps are possible but duplicates are not.
+
+**Late payment.** If the payment succeeds after the campaign has expired or completed, the money is accepted and the donation is recorded as `Succeeded`, because the donor was already charged. The campaign keeps its final status, and a warning is logged with `ILogger`.
+
+**Status codes.** Campaign not active or ended: `409 Campaign.NotActive`. Amount out of range: `422 Donation.AmountOutOfRange`. Not `Pending`: `409 Donation.InvalidState`. Another user's donation: `404 Donation.NotFound`. No token: `401`.
+
+**Known limitation.** Donations of a soft-deleted campaign are hidden from the list endpoints, because the campaign query filter applies to the required navigation. `GET /donations/{id}` still returns them.
+
 ### CancellationToken
 
 The request cancellation token should be forwarded from the controller through MediatR, handlers, repositories, and EF Core asynchronous operations.

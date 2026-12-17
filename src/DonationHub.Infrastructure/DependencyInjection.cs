@@ -107,6 +107,8 @@ public static class DependencyInjection
         services.AddScoped(typeof(IBaseRepository<>), typeof(BaseRepository<>));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
+        services.AddScoped<ICampaignRepository, CampaignRepository>();
+        services.AddScoped<IReceiptNumberGenerator, ReceiptNumberGenerator>();
 
 
         //Add Authentication 
@@ -149,11 +151,18 @@ public static class DependencyInjection
 
         services.AddScoped<IAuthorizationHandler, CampaignOwnershipHandler>();
         services.AddScoped<ICampaignAuthorizationService, CampaignAuthorizationService>();
-        
+
+        services.AddScoped<IAuthorizationHandler, DonationOwnershipHandler>();
+        services.AddScoped<IDonationAuthorizationService, DonationAuthorizationService>();
+
         services.AddAuthorizationBuilder()
             .AddPolicy(PolicyNames.CampaignOwner, policy =>
             {
                 policy.AddRequirements(new CampaignOwnershipRequirement());
+            })
+            .AddPolicy(PolicyNames.DonationOwner, policy =>
+            {
+                policy.AddRequirements(new DonationOwnershipRequirement());
             });
 
         return services;

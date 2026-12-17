@@ -173,16 +173,25 @@ public class Campaign : Entity, ISoftDeletable, IAuditable
     public bool CanUpdateCampaign() 
         => Status == CampaignStatus.Active;
 
+    public bool CanAcceptDonation(DateTimeOffset utcNow)
+        => Status == CampaignStatus.Active && EndDate > utcNow;
+
     public void EnsureCanAcceptDonation (DateTimeOffset utcNow)
     {
+        if (!CanAcceptDonation(utcNow))
+            throw CampaignExceptions.NotActive;
+    }
+
+    public bool CompleteIfGoalReached()
+    {
         if (Status != CampaignStatus.Active)
-        {
-            throw CampaignExceptions.InActiveCampaign;
-        }
-        if (EndDate <= utcNow)
-        {
-            throw CampaignExceptions.InvalidEndDate("Cannot accept donations for a campaign that has ended.");
-        }
+            return false;
+
+        if (RaisedAmount < GoalAmount)
+            return false;
+
+        Status = CampaignStatus.Completed;
+        return true;
     }
 
     public bool IsGoalBelowRaised(Money newGoalAmount) 
@@ -212,8 +221,7 @@ public class Campaign : Entity, ISoftDeletable, IAuditable
         // The Money operator checks that both currencies match.
         RaisedAmount += donationAmount;
 
-        if (RaisedAmount >= GoalAmount)
-            Status = CampaignStatus.Completed;
+        CompleteIfGoalReached();
     }
     
     public uint GetDaysLeft(DateTimeOffset utcNow)
