@@ -129,8 +129,13 @@ public class BaseRepository<TEntity>(AppDbContext context) : IBaseRepository<TEn
             TotalCount = await query.CountAsync(ct)
         };
 
-        pagedResult.Items= await query
-                            .Skip((pagedResult.PageNumber!.Value - 1) * pagedResult.PageSize!.Value)
+        long skip = (long)(pagedResult.PageNumber!.Value - 1) * pagedResult.PageSize!.Value;
+
+        if (skip >= pagedResult.TotalCount)
+            return pagedResult;
+
+        pagedResult.Items = await query
+                            .Skip((int)skip)
                             .Take(pagedResult.PageSize.Value)
                             .ToListAsync(ct);
        

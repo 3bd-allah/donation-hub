@@ -13,7 +13,6 @@ public sealed record GetAllSuccessCampaignForAdminQuery(
     int? PageSize,
     string? Search, // filter
     Guid? CategoryId,
-    string? Status,
     string? SortBy, // sorting
     bool Descending) : IQuery<RequestResponse<PagedResult<CampaignForStaffDto>>>;
 
@@ -32,10 +31,9 @@ public sealed class GetAllSuccessCampaignForAdminQueryHandler(
         var query = repository.GetAll()
             .Where(c => c.Status == CampaignStatus.Completed)
             .ApplyPagingQueryFilter(
-                null,
                 request.Search,
                 request.CategoryId,
-                request.Status,
+                null,
                 request.SortBy,
                 request.Descending
             ).Select(c => new CampaignForStaffDto

@@ -16,7 +16,6 @@ public sealed record GetAllActiveCampaignsQuery(
     int? PageSize,
     string? Search, // filter
     Guid? CategoryId,
-    string? Status ,
     string? SortBy, // sorting
     bool Descending) : IQuery<RequestResponse<PagedResult<CampaignDto>>>;
 
@@ -34,12 +33,11 @@ public sealed class GetAllActiveCampaignsQueryHandler(
         bool isEnglish = preferredLanguage == WebApplicationConstants.DefaultPreferredLanguage;
 
         var query = repository.GetAll()
-            .Where(c => c.Status == CampaignStatus.Active)
+            .Where(c => c.Status == CampaignStatus.Active && c.EndDate > utcNow)
             .ApplyPagingQueryFilter(
-                request.Language,
                 request.Search,
                 request.CategoryId,
-                request.Status,
+                null,
                 request.SortBy,
                 request.Descending
             ).Select(

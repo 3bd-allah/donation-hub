@@ -15,4 +15,6 @@ public sealed record OwnedCampaignInfoResponseViewModel(
     string Status,
     byte[] RowVersion,
     string CategoryNameAr,
-    string CategoryNameEn);
+    string CategoryNameEn,
+    double ProgressPercent,
+    uint DaysLeft);

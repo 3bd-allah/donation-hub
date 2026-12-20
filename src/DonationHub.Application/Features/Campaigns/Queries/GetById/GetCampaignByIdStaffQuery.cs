@@ -1,4 +1,5 @@
-﻿using DonationHub.Application.Abstractions.Messaging;
+﻿using DonationHub.Application.Abstractions.Authorization;
+using DonationHub.Application.Abstractions.Messaging;
 using DonationHub.Application.Abstractions.Persistence;
 using DonationHub.Application.Features.Campaigns.Common;
 using DonationHub.Application.Shared.Helpers;
@@ -13,14 +14,24 @@ public sealed record GetCampaignByIdStaffQuery(Guid Id) : IQuery<RequestResponse
 
 public sealed class GetCampaignByIdStaffQueryHandler(
     IBaseRepository<Campaign> repository,
+    ICampaignAuthorizationService campaignAuthorizationService,
     TimeProvider timeProvider)
     : IQueryHandler<GetCampaignByIdStaffQuery, RequestResponse<CampaignForStaffDto>>
 {
     public async Task<RequestResponse<CampaignForStaffDto>> Handle(GetCampaignByIdStaffQuery request, CancellationToken cancellationToken)
     {
         var utcNow = timeProvider.GetUtcNow();
+
+        var campaign = await repository.GetByIdAsync(request.Id, cancellationToken);
+        if (campaign is null || campaign.Status != CampaignStatus.Active)
+            return CampaignErrors.NotFound;
+
+        var allowed = await campaignAuthorizationService.CanManageAsync(campaign);
+        if (!allowed)
+            return CampaignErrors.NotFound;
+
         var result = await repository.FirstOrDefaultAsync(
-            c => c.Id == request.Id && c.Status == CampaignStatus.Active,
+            c => c.Id == request.Id,
             c => new CampaignForStaffDto
             {
                 Id = c.Id,
@@ -37,7 +48,9 @@ public sealed class GetCampaignByIdStaffQueryHandler(
                 RaisedAmount = c.RaisedAmount,
                 RowVersion = c.RowVersion,
                 CreatedByUserId = c.CreatedByUserId,
-                Status = c.Status
+                Status = c.Status,
+                ProgressPercent = c.ProgressPercent,
+                DaysLeft = c.GetDaysLeft(utcNow)
             }, cancellationToken,
             noTracking: true
             );

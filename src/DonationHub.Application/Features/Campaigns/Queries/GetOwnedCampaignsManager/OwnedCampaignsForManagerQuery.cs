@@ -10,7 +10,6 @@ using DonationHub.Domain.Enums;
 namespace DonationHub.Application.Features.Campaigns.Queries.GetOwnedCampaignsManager;
 
 public sealed record OwnedCampaignsForManagerQuery(
-    string Language,
     int? Page, // pagination
     int? PageSize, 
     string? Search, // filter
@@ -31,10 +30,11 @@ public sealed class OwnedCampaignsForManagerQueryHandler(
         CancellationToken cancellationToken)
     {
         var userId = currentUser.UserId;
+        var utcNow = timeProvider.GetUtcNow();
+
         var query = repository.GetAll()
             .Where(c => c.CreatedByUserId == userId)
             .ApplyPagingQueryFilter(
-                request.Language,
                 request.Search,
                 request.CategoryId,
                 request.Status,
@@ -60,8 +60,7 @@ public sealed class OwnedCampaignsForManagerQueryHandler(
                 RowVersion = c.RowVersion,
                 Status = c.Status,
                 ProgressPercent = c.ProgressPercent,
-                DaysLeft = c.GetDaysLeft(timeProvider.GetUtcNow())
-                
+                DaysLeft = c.GetDaysLeft(utcNow)
             });
 
         var campaigns = await repository.GetPagedResultAsync(

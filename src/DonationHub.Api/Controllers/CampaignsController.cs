@@ -10,7 +10,6 @@ using DonationHub.Application.Features.Campaigns.Queries.GetAllSuccess;
 using DonationHub.Application.Features.Campaigns.Queries.GetById;
 using DonationHub.Application.Features.Campaigns.Queries.GetOwnedCampaignsManager;
 using DonationHub.Application.Shared.Paged;
-using DonationHub.Domain.Constants;
 using DonationHub.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -127,7 +126,6 @@ public class CampaignsController ( ISender sender ) : BaseController
             request.PageSize,
             request.Search,
             request.CategoryId,
-            request.Status,
             request.SortBy,
             request.Descending), ct);
 
@@ -169,7 +167,6 @@ public class CampaignsController ( ISender sender ) : BaseController
             request.PageSize,
             request.Search,
             request.CategoryId,
-            request.Status,
             request.SortBy,
             request.Descending), ct);
 
@@ -210,7 +207,6 @@ public class CampaignsController ( ISender sender ) : BaseController
             request.PageSize,
             request.Search,
             request.CategoryId,
-            request.Status,
             request.SortBy,
             request.Descending), ct);
 
@@ -254,7 +250,6 @@ public class CampaignsController ( ISender sender ) : BaseController
             request.PageSize,
             request.Search,
             request.CategoryId,
-            request.Status,
             request.SortBy,
             request.Descending), ct);
 
@@ -333,9 +328,7 @@ public class CampaignsController ( ISender sender ) : BaseController
     [HttpGet("mine")]
     public async Task<ActionResult> Mine([FromQuery] PagedQueryFilterViewModel request, CancellationToken ct)
     {
-        string language = ExtractAcceptLanguage();
         var result = await sender.Send(new OwnedCampaignsForManagerQuery(
-            language,
             request.Page,
             request.PageSize,
             request.Search,
@@ -364,7 +357,9 @@ public class CampaignsController ( ISender sender ) : BaseController
                         dto.Status.ToString(),
                         dto.RowVersion,
                         dto.CategoryNameAr,
-                        dto.CategoryNameEn)
+                        dto.CategoryNameEn,
+                        dto.ProgressPercent,
+                        dto.DaysLeft)
                 ).ToList(),
                 PageNumber = res.PageNumber,
                 PageSize = res.PageSize,
@@ -374,16 +369,4 @@ public class CampaignsController ( ISender sender ) : BaseController
 
         return StatusCode(response.StatusCode, response);
     }
-
-    private string ExtractAcceptLanguage()
-    {
-        string? acceptLanguage = Request.Headers.AcceptLanguage.ToString();
-
-        string language = string.IsNullOrEmpty(acceptLanguage) ?
-            WebApplicationConstants.DefaultPreferredLanguage :
-            acceptLanguage[..2];
-
-        return language;
-    }
-
 }

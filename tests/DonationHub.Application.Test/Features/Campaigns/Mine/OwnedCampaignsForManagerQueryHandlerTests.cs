@@ -94,7 +94,6 @@ public class OwnedCampaignsForManagerQueryHandlerTests
 
     private static OwnedCampaignsForManagerQuery CreateQuery() =>
         new(
-            Language: "en",
             Page: 1,
             PageSize: 20,
             Search: null,

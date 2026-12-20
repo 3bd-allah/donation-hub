@@ -6,7 +6,6 @@ using DonationHub.Application.Features.Donations.Commands.Create;
 using DonationHub.Application.Features.Donations.Queries.GetById;
 using DonationHub.Application.Features.Donations.Queries.GetMine;
 using DonationHub.Application.Shared.Paged;
-using DonationHub.Domain.Constants;
 using DonationHub.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -94,14 +93,5 @@ public class DonationsController(ISender sender) : BaseController
             successStatusCode: StatusCodes.Status200OK);
 
         return StatusCode(response.StatusCode, response);
-    }
-
-    private string ExtractAcceptLanguage()
-    {
-        string? acceptLanguage = Request.Headers.AcceptLanguage.ToString();
-
-        return string.IsNullOrEmpty(acceptLanguage) || acceptLanguage.Length < 2
-            ? WebApplicationConstants.DefaultPreferredLanguage
-            : acceptLanguage[..2];
     }
 }

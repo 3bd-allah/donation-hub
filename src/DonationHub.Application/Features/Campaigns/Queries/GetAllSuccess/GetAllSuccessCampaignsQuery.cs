@@ -16,7 +16,6 @@ public sealed record GetAllSuccessCampaignsQuery(
     int? PageSize,
     string? Search, // filter
     Guid? CategoryId,
-    string? Status,
     string? SortBy, // sorting
     bool Descending) : IQuery<RequestResponse<PagedResult<CampaignDto>>>;
 
@@ -36,10 +35,9 @@ public sealed class GetAllSuccessCampaignsQueryHandler(
         var query = repository.GetAll()
             .Where(c => c.Status == CampaignStatus.Completed)
             .ApplyPagingQueryFilter(
-                request.Language,
                 request.Search,
                 request.CategoryId,
-                request.Status,
+                null,
                 request.SortBy,
                 request.Descending
             ).Select(

@@ -13,7 +13,6 @@ public sealed record GetAllActiveCampaignsForAdminQuery(
     int? PageSize,
     string? Search, // filter
     Guid? CategoryId,
-    string? Status,
     string? SortBy, // sorting
     bool Descending) : IQuery<RequestResponse<PagedResult<CampaignForStaffDto>>>;
 
@@ -30,12 +29,11 @@ public sealed class GetAllActiveCampaignsForAdminQueryHandler(
         var utcNow = timeProvider.GetUtcNow();
 
         var query = repository.GetAll()
-            .Where(c => c.Status == CampaignStatus.Active)
+            .Where(c => c.Status == CampaignStatus.Active && c.EndDate > utcNow)
             .ApplyPagingQueryFilter(
-                null,
                 request.Search,
                 request.CategoryId,
-                request.Status,
+                null,
                 request.SortBy,
                 request.Descending
             ).Select(c => new CampaignForStaffDto

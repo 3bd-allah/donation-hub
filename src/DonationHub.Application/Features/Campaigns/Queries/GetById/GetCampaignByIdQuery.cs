@@ -26,8 +26,9 @@ public sealed class GetCampaignByIdQueryHandler (
         bool isEnglish = preferredLanguage == WebApplicationConstants.DefaultPreferredLanguage;
 
         var utcNow = timeProvider.GetUtcNow();
+
         var result = await repository.FirstOrDefaultAsync(
-            c => c.Id == request.Id && c.Status == CampaignStatus.Active,
+            c => c.Id == request.Id && c.Status == CampaignStatus.Active && c.EndDate > utcNow,
             c => new CampaignDto
             {
                 Id = c.Id,
