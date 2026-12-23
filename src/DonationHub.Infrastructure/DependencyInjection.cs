@@ -12,6 +12,7 @@ using DonationHub.Infrastructure.Identity;
 using DonationHub.Infrastructure.Interceptors;
 using DonationHub.Infrastructure.Options;
 using DonationHub.Infrastructure.Persistence;
+using DonationHub.Infrastructure.Persistence.Cache;
 using DonationHub.Infrastructure.Persistence.Seed;
 using DonationHub.Infrastructure.Repositories;
 using DonationHub.Infrastructure.Services;
@@ -24,6 +25,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using CacheOptions = DonationHub.Application.Options.CacheOptions;
 
 
 namespace DonationHub.Infrastructure;
@@ -164,6 +166,21 @@ public static class DependencyInjection
             {
                 policy.AddRequirements(new DonationOwnershipRequirement());
             });
+
+
+        // cache 
+        services.AddMemoryCache(options =>
+        {
+            options.SizeLimit = 1024;
+            
+        });
+
+        services.AddOptions<CacheOptions>()
+            .BindConfiguration(CacheOptions.CacheSection)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddSingleton<ICacheService, CacheService>();
 
         return services;
     }

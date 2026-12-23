@@ -1,0 +1,56 @@
+﻿using DonationHub.Application.Features.Campaigns.Queries.GetAllActive;
+using DonationHub.Application.Features.Campaigns.Queries.GetAllSuccess;
+using DonationHub.Application.Features.Campaigns.Queries.GetById;
+using DonationHub.Application.Shared.Paged;
+using DonationHub.Domain.Enums;
+
+namespace DonationHub.Application.Shared.Caching;
+
+public static class CacheKeys
+{
+    private const string CampaignsPrefix = "campaigns";
+    private const string CategoriesPrefix = "categories";
+    private const string EmptyValue = "none";
+
+    public static string CampaignDetails(GetCampaignByIdQuery query) =>
+        CampaignDetails(query.Id, query.Language);
+
+    private static string CampaignDetails(Guid campaignId, string language) =>
+        $"{CampaignsPrefix}:details:{Language(language)}:{campaignId}";
+
+    public static IReadOnlyList<string> CampaignDetailsForAllLanguages(Guid campaignId) =>
+        Enum.GetValues<PreferredLanguage>()
+            .Select(language => CampaignDetails(campaignId, language.ToString()))
+            .ToList();
+
+    public static string ActiveCampaignsList(GetAllActiveCampaignsQuery query) =>
+        $"{CampaignsPrefix}:list:{Language(query.Language)}:" +
+        ListParameters(query.Page, query.PageSize, query.Search, query.CategoryId, query.SortBy, query.Descending);
+
+    public static string SuccessCampaignsList(GetAllSuccessCampaignsQuery query) =>
+        $"{CampaignsPrefix}:success:{Language(query.Language)}:" +
+        ListParameters(query.Page, query.PageSize, query.Search, query.CategoryId, query.SortBy, query.Descending);
+
+    public static string CategoriesList() => $"{CategoriesPrefix}:list";
+
+    private static string ListParameters(
+        int? page, int? pageSize, string? search, Guid? categoryId, string? sortBy, bool descending) =>
+        $"page={Page(page)}:size={PageSize(pageSize)}:cat={categoryId?.ToString() ?? EmptyValue}" +
+        $":search={Text(search)}:sort={Text(sortBy)}:desc={descending.ToString().ToLowerInvariant()}";
+
+    private static string Language(string language) =>
+        Helpers.Helpers.GetPreferredLanguage(language);
+
+    private static int Page(int? page) =>
+        page is null || page < PagedResult<object>.DefaultPageNumber
+            ? PagedResult<object>.DefaultPageNumber
+            : page.Value;
+
+    private static int PageSize(int? pageSize) =>
+        pageSize is null
+            ? PagedResult<object>.MinPageSize
+            : Math.Clamp(pageSize.Value, PagedResult<object>.MinPageSize, PagedResult<object>.MaxPageSize);
+
+    private static string Text(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? EmptyValue : value.Trim().ToLowerInvariant();
+}

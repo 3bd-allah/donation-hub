@@ -2,33 +2,36 @@
 
 public sealed class PagedResult<T>
 {
+    public const int DefaultPageNumber = 1;
+    public const int MinPageSize = 20;
+    public const int MaxPageSize = 50;
 
     public IReadOnlyList<T> Items { get; set; } = [];
 
-    private int _pageNumber = 1;
+    private int _pageNumber = DefaultPageNumber;
     public int? PageNumber
     {
         get => _pageNumber;
         init
         {
             if (value is null)
-                _pageNumber = 1;
-            else if (value < 1)
-                _pageNumber = 1;
+                _pageNumber = DefaultPageNumber;
+            else if (value < DefaultPageNumber)
+                _pageNumber = DefaultPageNumber;
             else
                 _pageNumber = value.Value;
         }
     }
 
-    private int _pageSize = 20;
+    private int _pageSize = MinPageSize;
     public int? PageSize { 
         get => _pageSize;
         init 
         {
             if (value is null)
-                _pageSize = 20;
+                _pageSize = MinPageSize;
             else
-            _pageSize = Math.Clamp(value.Value, 20, 50); 
+            _pageSize = Math.Clamp(value.Value, MinPageSize, MaxPageSize); 
         }  
     }
 
