@@ -16,9 +16,11 @@ public class TransactionBehavior <TRequest, TResponse> ( IUnitOfWork unitOfWork,
         RequestHandlerDelegate<TResponse> next, 
         CancellationToken cancellationToken)
     {
-        
-        await unitOfWork.BeginTransactionAsync(cancellationToken);
+        // nested transaction joins the outer one, only the owner that began it can commit or rollback
+        if (transactionContext.HasTransactionContext)
+            return await next(cancellationToken);
 
+        await unitOfWork.BeginTransactionAsync(cancellationToken);
         transactionContext.HasTransactionContext = true;
 
         try
@@ -35,6 +37,12 @@ public class TransactionBehavior <TRequest, TResponse> ( IUnitOfWork unitOfWork,
                 await unitOfWork.RollbackAsync(cancellationToken);
                 return response;
             }
+        }
+        catch
+        {
+            // the request token may be already cancelled, so the rollback must not depend on it
+            await unitOfWork.RollbackAsync(CancellationToken.None);
+            throw;
         }
         finally
         {
