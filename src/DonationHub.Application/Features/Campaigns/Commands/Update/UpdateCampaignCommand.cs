@@ -3,6 +3,7 @@ using DonationHub.Application.Abstractions.Messaging;
 using DonationHub.Application.Abstractions.Persistence;
 using DonationHub.Application.Features.Campaigns.Common;
 using DonationHub.Application.Features.Categories.Queries.IsExist;
+using DonationHub.Application.Shared.Caching;
 using DonationHub.Application.Shared.ResultPattern;
 using DonationHub.Domain.Entities;
 using DonationHub.Domain.ValueObjects;
@@ -27,7 +28,8 @@ public sealed class UpdateCampaignCommandHandler(
     IMediator mediator,
     IBaseRepository<Campaign> repository, 
     TimeProvider timeProvider,
-    ICampaignAuthorizationService campaignAuthorizationService) : ICommandHandler<UpdateCampaignCommand, RequestResponse>
+    ICampaignAuthorizationService campaignAuthorizationService,
+    ICacheEvictions cacheEvictions) : ICommandHandler<UpdateCampaignCommand, RequestResponse>
 {
     public async Task<RequestResponse> Handle(UpdateCampaignCommand request, CancellationToken cancellationToken)
     {
@@ -72,6 +74,10 @@ public sealed class UpdateCampaignCommandHandler(
             request.BannerFileName,
             utcNow
         );
+
+        cacheEvictions.Group(CacheGroups.CampaignLists);
+        foreach (var key in CacheKeys.CampaignDetailsForAllLanguages(campaign.Id))
+            cacheEvictions.Key(key);
 
         return RequestResponse.Ok();
     }

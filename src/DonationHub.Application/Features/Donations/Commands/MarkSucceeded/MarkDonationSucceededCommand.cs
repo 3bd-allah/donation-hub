@@ -2,6 +2,7 @@ using DonationHub.Application.Abstractions.Messaging;
 using DonationHub.Application.Abstractions.Persistence;
 using DonationHub.Application.Features.Campaigns.Common;
 using DonationHub.Application.Features.Donations.Common;
+using DonationHub.Application.Shared.Caching;
 using DonationHub.Application.Shared.ResultPattern;
 using DonationHub.Domain.Entities;
 using Microsoft.Extensions.Logging;
@@ -16,7 +17,8 @@ public sealed class MarkDonationSucceededCommandHandler(
     ICampaignRepository campaignRepository,
     IReceiptNumberGenerator receiptNumberGenerator,
     TimeProvider timeProvider,
-    ILogger<MarkDonationSucceededCommandHandler> logger)
+    ILogger<MarkDonationSucceededCommandHandler> logger,
+    ICacheEvictions cacheEvictions)
     : ITransactionHandler<MarkDonationSucceededCommand, RequestResponse>
 {
     public async Task<RequestResponse> Handle(MarkDonationSucceededCommand request, CancellationToken cancellationToken)
@@ -66,6 +68,10 @@ public sealed class MarkDonationSucceededCommandHandler(
             "Donation {DonationId} succeeded with receipt {ReceiptNumber}",
             donation.Id,
             receiptNumber);
+
+        cacheEvictions.Group(CacheGroups.CampaignLists);
+        foreach (var key in CacheKeys.CampaignDetailsForAllLanguages(campaign.Id))
+            cacheEvictions.Key(key);
 
         return RequestResponse.Ok();
     }

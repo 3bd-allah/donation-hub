@@ -1,9 +1,10 @@
 ﻿using DonationHub.Application.Abstractions.Persistence;
 using DonationHub.Application.Behaviors;
 using DonationHub.Application.Options;
+using DonationHub.Application.Shared.Caching;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
-using System.Windows.Input;
+using Microsoft.Extensions.Options;
 
 
 namespace DonationHub.Application;
@@ -19,6 +20,7 @@ public static class DependencyInjection
 
             // Order is matter for pipelines:
             cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
+            cfg.AddOpenBehavior(typeof(CacheEvictionBehavior<,>));
             cfg.AddOpenBehavior(typeof(TransactionBehavior<,>));
             cfg.AddOpenBehavior(typeof(SaveChangesBehavior<,>));
         }); 
@@ -27,6 +29,7 @@ public static class DependencyInjection
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly);
 
         services.AddScoped<ITransactionContext, TransactionContext>();
+        services.AddScoped<ICacheEvictions, CacheEvictions>();
 
 
         return services;

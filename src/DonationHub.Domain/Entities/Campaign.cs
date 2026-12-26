@@ -225,8 +225,11 @@ public class Campaign : Entity, ISoftDeletable, IAuditable
     }
     
     public uint GetDaysLeft(DateTimeOffset utcNow)
+        => CalculateDaysLeft(EndDate, utcNow);
+
+    public static uint CalculateDaysLeft(DateTimeOffset endDate, DateTimeOffset utcNow)
     {
-        double remainingDays = (EndDate - utcNow).TotalDays;
+        double remainingDays = (endDate - utcNow).TotalDays;
         return (uint)Math.Ceiling(Convert.ToDouble(remainingDays));
     }
 

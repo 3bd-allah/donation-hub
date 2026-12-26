@@ -37,7 +37,8 @@ public class MarkDonationSucceededCommandHandlerTests
             _campaignRepository.Object,
             _receiptGenerator.Object,
             _timeProvider,
-            _logger.Object);
+            _logger.Object,
+            Mock.Of<ICacheEvictions>());
 
     private void SetupDonation(Donation donation)
         => _donationRepository

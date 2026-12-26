@@ -1,6 +1,7 @@
 ﻿using DonationHub.Application.Abstractions.Messaging;
 using DonationHub.Application.Abstractions.Persistence;
 using DonationHub.Application.Features.Campaigns.Common;
+using DonationHub.Application.Shared.Caching;
 using DonationHub.Application.Shared.Helpers;
 using DonationHub.Application.Shared.Paged;
 using DonationHub.Application.Shared.ResultPattern;
@@ -22,7 +23,8 @@ public sealed record GetAllActiveCampaignsQuery(
 
 public sealed class GetAllActiveCampaignsQueryHandler(
     IBaseRepository<Campaign> repository,
-    TimeProvider timeProvider )
+    TimeProvider timeProvider, 
+    ICacheService cache)
 : IQueryHandler<GetAllActiveCampaignsQuery, RequestResponse<PagedResult<CampaignDto>>>
 {
     public async Task<RequestResponse<PagedResult<CampaignDto>>> Handle(GetAllActiveCampaignsQuery request, CancellationToken cancellationToken)
@@ -32,12 +34,13 @@ public sealed class GetAllActiveCampaignsQueryHandler(
 
         bool isEnglish = preferredLanguage == WebApplicationConstants.DefaultPreferredLanguage;
 
+        
         var query = repository.GetAll()
             .Where(c => c.Status == CampaignStatus.Active && c.EndDate > utcNow)
             .ApplyPagingQueryFilter(
                 request.Search,
                 request.CategoryId,
-                null,
+                null, 
                 request.SortBy,
                 request.Descending
             ).Select(
@@ -57,12 +60,16 @@ public sealed class GetAllActiveCampaignsQueryHandler(
                     }
             );
 
-        var result = await repository.GetPagedResultAsync(
-            query, 
-            request.Page, 
-            request.PageSize, 
-            cancellationToken);
+        var result = await cache.GetOrCreateAsync(
+            CacheKeys.ActiveCampaignsList(request),
+            async ct => await repository.GetPagedResultAsync(
+                query,
+                request.Page,
+                request.PageSize,
+                ct),
+            group: CacheGroups.CampaignLists,
+            cancellationToken: cancellationToken);
 
-        return result;
+        return result!;
     }
 }

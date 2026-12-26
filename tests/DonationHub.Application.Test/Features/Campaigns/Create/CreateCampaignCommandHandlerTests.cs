@@ -76,7 +76,8 @@ public class CreateCampaignCommandHandlerTests
             _mediator.Object,
             _repository.Object,
             _currentUser.Object,
-            _timeProvider);
+            _timeProvider,
+            Mock.Of<ICacheEvictions>());
 
         var behavior = new SaveChangesBehavior<CreateCampaignCommand, RequestResponse<Guid>>(
             _unitOfWork.Object,
@@ -112,7 +113,8 @@ public class CreateCampaignCommandHandlerTests
             _mediator.Object,
             _repository.Object,
             _currentUser.Object,
-            _timeProvider);
+            _timeProvider,
+            Mock.Of<ICacheEvictions>());
 
         var behavior = new SaveChangesBehavior<CreateCampaignCommand, RequestResponse<Guid>>(
             _unitOfWork.Object,

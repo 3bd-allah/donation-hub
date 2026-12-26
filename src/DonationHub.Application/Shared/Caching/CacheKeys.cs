@@ -31,6 +31,14 @@ public static class CacheKeys
         $"{CampaignsPrefix}:success:{Language(query.Language)}:" +
         ListParameters(query.Page, query.PageSize, query.Search, query.CategoryId, query.SortBy, query.Descending);
 
+    public static string ActiveCampaignsListForAdmin(GetAllActiveCampaignsForAdminQuery query) =>
+        $"{CampaignsPrefix}:admin:list:" +
+        ListParameters(query.Page, query.PageSize, query.Search, query.CategoryId, query.SortBy, query.Descending);
+
+    public static string SuccessCampaignsListForAdmin(GetAllSuccessCampaignForAdminQuery query) =>
+        $"{CampaignsPrefix}:admin:success:" +
+        ListParameters(query.Page, query.PageSize, query.Search, query.CategoryId, query.SortBy, query.Descending);
+
     public static string CategoriesList() => $"{CategoriesPrefix}:list";
 
     private static string ListParameters(

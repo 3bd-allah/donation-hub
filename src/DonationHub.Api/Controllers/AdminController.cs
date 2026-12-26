@@ -73,6 +73,7 @@ namespace DonationHub.Api.Controllers
             return StatusCode(response.StatusCode, response);
         }
 
+        // TODO: WebHook instead of simulate the success of the donation
         [HttpPost("donations/{id:guid}/mark-succeeded")]
         public async Task<ActionResult<EndpointResponse>> MarkDonationSucceeded(Guid id, CancellationToken ct)
         {

@@ -1,6 +1,7 @@
 ﻿using DonationHub.Application.Abstractions.Messaging;
 using DonationHub.Application.Abstractions.Persistence;
 using DonationHub.Application.Features.Campaigns.Common;
+using DonationHub.Application.Shared.Caching;
 using DonationHub.Application.Shared.Helpers;
 using DonationHub.Application.Shared.ResultPattern;
 using DonationHub.Domain.Constants;
@@ -15,7 +16,8 @@ public sealed record GetCampaignByIdQuery(Guid Id, string Language)
 
 public sealed class GetCampaignByIdQueryHandler (
     IBaseRepository<Campaign> repository,
-    TimeProvider timeProvider) 
+    TimeProvider timeProvider,
+    ICacheService cache) 
     : IQueryHandler<GetCampaignByIdQuery, RequestResponse<CampaignDto>>
 {
     public async Task<RequestResponse<CampaignDto>> Handle(GetCampaignByIdQuery request, CancellationToken cancellationToken)
@@ -27,7 +29,9 @@ public sealed class GetCampaignByIdQueryHandler (
 
         var utcNow = timeProvider.GetUtcNow();
 
-        var result = await repository.FirstOrDefaultAsync(
+        var result = await cache.GetOrCreateAsync(
+            CacheKeys.CampaignDetails(request),
+            async ct => await repository.FirstOrDefaultAsync(
             c => c.Id == request.Id && c.Status == CampaignStatus.Active && c.EndDate > utcNow,
             c => new CampaignDto
             {
@@ -44,14 +48,15 @@ public sealed class GetCampaignByIdQueryHandler (
                 Status = c.Status,
                 ProgressPercent = c.ProgressPercent,
                 DaysLeft = c.GetDaysLeft(utcNow)
-            }, cancellationToken,
+            }, ct,
             noTracking: true
-            );
+            ),
+            cancellationToken: cancellationToken);
 
-        if (result is null)
+        if (result is null || result.EndDate <= utcNow)
             return CampaignErrors.NotFound;
 
-        return result;
+        return result with { DaysLeft = Campaign.CalculateDaysLeft(result.EndDate, utcNow) };
     }
 }
 

@@ -1,6 +1,7 @@
 ﻿using DonationHub.Application.Abstractions.Messaging;
 using DonationHub.Application.Abstractions.Persistence;
 using DonationHub.Application.Features.Campaigns.Common;
+using DonationHub.Application.Shared.Caching;
 using DonationHub.Application.Shared.Paged;
 using DonationHub.Application.Shared.ResultPattern;
 using DonationHub.Domain.Entities;
@@ -18,7 +19,8 @@ public sealed record GetAllActiveCampaignsForAdminQuery(
 
 public sealed class GetAllActiveCampaignsForAdminQueryHandler(
     IBaseRepository<Campaign> repository,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider,
+    ICacheService cache)
     : IQueryHandler<GetAllActiveCampaignsForAdminQuery, RequestResponse<PagedResult<CampaignForStaffDto>>>
 {
     public async Task<RequestResponse<PagedResult<CampaignForStaffDto>>> Handle(
@@ -55,13 +57,17 @@ public sealed class GetAllActiveCampaignsForAdminQueryHandler(
                 Status = c.Status
             });
 
-        var result = await repository.GetPagedResultAsync(
-            query,
-            request.Page,
-            request.PageSize,
-            cancellationToken);
+        var result = await cache.GetOrCreateAsync(
+            CacheKeys.ActiveCampaignsListForAdmin(request),
+            async ct => await repository.GetPagedResultAsync(
+                query,
+                request.Page,
+                request.PageSize,
+                ct),
+            group: CacheGroups.CampaignLists,
+            cancellationToken: cancellationToken);
 
-        return result;
+        return result!;
 
     }
 }

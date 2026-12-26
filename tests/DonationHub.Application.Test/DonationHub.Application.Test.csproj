@@ -26,6 +26,7 @@
 
 	<ItemGroup>
 	  <ProjectReference Include="..\..\src\DonationHub.Application\DonationHub.Application.csproj" />
+	  <ProjectReference Include="..\..\src\DonationHub.Infrastructure\DonationHub.Infrastructure.csproj" />
 	</ItemGroup>
 
   <ItemGroup>

@@ -63,7 +63,8 @@ public class UpdateCampaignCommandHandlerTests
             _mediator,
             _repository,
             _timeProvider,
-            _campaignAuthorizationService);
+            _campaignAuthorizationService,
+            Mock.Of<ICacheEvictions>());
 
         // Act
         var result = await handler.Handle(updateCommand, It.IsAny<CancellationToken>());
@@ -107,7 +108,8 @@ public class UpdateCampaignCommandHandlerTests
             _mediator,
             _repository,
             _timeProvider,
-            _campaignAuthorizationService);
+            _campaignAuthorizationService,
+            Mock.Of<ICacheEvictions>());
 
         // Act
         var result = await handler.Handle(updateCommand, It.IsAny<CancellationToken>());
