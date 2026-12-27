@@ -18,6 +18,7 @@ using DonationHub.Infrastructure.Repositories;
 using DonationHub.Infrastructure.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using StackExchange.Redis;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -179,7 +180,15 @@ public static class DependencyInjection
         // Redis: for production 
         services.AddStackExchangeRedisCache(options =>
         {
-            options.Configuration = configuration.GetConnectionString(ConnectionStringsOptions.RedisConnectionString);
+            var redisOptions = ConfigurationOptions.Parse(
+                configuration.GetConnectionString(ConnectionStringsOptions.RedisConnectionString)!);
+
+            redisOptions.AbortOnConnectFail = false;
+            redisOptions.ConnectTimeout = 2000;
+            redisOptions.SyncTimeout = 1000;
+            redisOptions.AsyncTimeout = 1000;
+
+            options.ConfigurationOptions = redisOptions;
             options.InstanceName = "donation-hub:";
         });
 

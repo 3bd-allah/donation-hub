@@ -34,40 +34,6 @@ public static class MemoryCacheExtensions
         return Task.CompletedTask;
     }
 
-    public static Task SetAsync<T>(
-        this IMemoryCache cache,
-        string key,
-        T value,
-        CancellationToken cancellationToken = default)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-
-        cache.Set(key, value, new MemoryCacheEntryOptions
-        {
-            Priority = CacheItemPriority.NeverRemove,
-            Size = EntrySize
-        });
-        return Task.CompletedTask;
-    }
-
-    public static async Task<T?> GetOrSetAsync<T>(
-        this IMemoryCache cache,
-        string key,
-        Func<CancellationToken, Task<T>> factory,
-        CacheEntrySettings settings,
-        CancellationToken cancellationToken = default)
-    {
-        if (cache.TryGetValue(key, out T? value) && value is not null)
-            return value;
-
-        value = await factory(cancellationToken);
-
-        if (value is not null)
-            await cache.SetAsync(key, value, settings, cancellationToken);
-
-        return value;
-    }
-
     public static Task RemoveAsync(
         this IMemoryCache cache,
         string key,

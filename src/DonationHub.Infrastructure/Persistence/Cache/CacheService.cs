@@ -1,13 +1,15 @@
 ﻿using DonationHub.Application.Abstractions.Persistence;
 using DonationHub.Application.Options;
 using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace DonationHub.Infrastructure.Persistence.Cache;
 
 public sealed class CacheService(
     IDistributedCache cache,
-    IOptions<CacheOptions> cacheOptions) : ICacheService
+    IOptions<CacheOptions> cacheOptions,
+    ILogger<CacheService> logger) : ICacheService
 {
     private const string GroupVersionPrefix = "cache-group-version";
 
@@ -18,20 +20,62 @@ public sealed class CacheService(
         string? group = null,
         CancellationToken cancellationToken = default)
     {
-        var key = await BuildKeyAsync(cacheKey, group, cancellationToken);
+        string key;
 
-        return await cache.GetOrSetAsync(
-                key, 
-                factory, 
-                settings ?? cacheOptions.Value.ToSettings(), 
-                cancellationToken);
+        try
+        {
+            key = await BuildKeyAsync(cacheKey, group, cancellationToken);
+
+            var cached = await cache.GetAsync<T>(key, cancellationToken);
+            if (cached is not null)
+                return cached;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "Cache read failed for {CacheKey}. Falling back to the database.", cacheKey);
+            return await factory(cancellationToken);
+        }
+
+        var value = await factory(cancellationToken);
+
+        if (value is null)
+            return value;
+
+        try
+        {
+            await cache.SetAsync(key, value, settings ?? cacheOptions.Value.ToSettings(), cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "Cache write failed for {CacheKey}.", cacheKey);
+        }
+
+        return value;
     }
 
-    public Task RemoveAsync(string cacheKey, CancellationToken cancellationToken = default) =>
-        cache.RemoveAsync(cacheKey, cancellationToken);
+    public async Task RemoveAsync(string cacheKey, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            await cache.RemoveAsync(cacheKey, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "Cache remove failed for {CacheKey}. The entry will expire on its own.", cacheKey);
+        }
+    }
 
-    public Task InvalidateGroupAsync(string group, CancellationToken cancellationToken = default) =>
-        cache.SetAsync(GroupVersionKey(group), NewVersion(), settings: null, cancellationToken);
+    public async Task InvalidateGroupAsync(string group, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            await cache.SetAsync(GroupVersionKey(group), NewVersion(), settings: null, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "Cache group invalidation failed for {CacheGroup}. Its entries will expire on their own.", group);
+        }
+    }
 
     private async ValueTask<string> BuildKeyAsync(string cacheKey, string? group, CancellationToken cancellationToken)
     {
