@@ -34,10 +34,7 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructureServices(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddDistributedMemoryCache(options =>
-        {
-
-        });
+        
         // Timezone configuration
         services.AddSingleton(TimeProvider.System);
 
@@ -55,7 +52,7 @@ public static class DependencyInjection
         // Add DbContext and Identity services
         services.AddDbContext<AppDbContext>((sp, options) =>
         {
-            options.UseSqlServer(configuration.GetConnectionString(ConnectionStringOptions.SqlServerConnectionStringName));
+            options.UseSqlServer(configuration.GetConnectionString(ConnectionStringsOptions.SqlServerConnectionString));
 
             // adding the interceptor from the IOC container to the DbContext options
 
@@ -87,8 +84,8 @@ public static class DependencyInjection
 
 
         // Add Options
-        services.AddOptions<ConnectionStringOptions>()
-            .Bind(configuration.GetSection(ConnectionStringOptions.ConnectionStringSettings))
+        services.AddOptions<ConnectionStringsOptions>()
+            .Bind(configuration.GetSection(ConnectionStringsOptions.ConnectionStringSettings))
             .ValidateDataAnnotations()
             .ValidateOnStart();
         services.AddOptions<JwtOptions>()
@@ -173,6 +170,17 @@ public static class DependencyInjection
         {
             options.SizeLimit = 1024;
             
+        });
+
+        // for development 
+        // if a DTO can't be converted to JSON and back, you find out before you move to Redis.
+        services.AddDistributedMemoryCache();
+
+        // Redis: for production 
+        services.AddStackExchangeRedisCache(options =>
+        {
+            options.Configuration = configuration.GetConnectionString(ConnectionStringsOptions.RedisConnectionString);
+            options.InstanceName = "donation-hub:";
         });
 
         services.AddOptions<CacheOptions>()

@@ -1,16 +1,15 @@
 ﻿using DonationHub.Application.Abstractions.Persistence;
 using DonationHub.Application.Options;
-using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Options;
 
 namespace DonationHub.Infrastructure.Persistence.Cache;
 
 public sealed class CacheService(
-    IMemoryCache memoryCache,
+    IDistributedCache cache,
     IOptions<CacheOptions> cacheOptions) : ICacheService
 {
     private const string GroupVersionPrefix = "cache-group-version";
-    private const long EntrySize = 1;
 
     public async Task<T?> GetOrCreateAsync<T>(
         string cacheKey,
@@ -19,69 +18,43 @@ public sealed class CacheService(
         string? group = null,
         CancellationToken cancellationToken = default)
     {
-        var key = BuildKey(cacheKey, group);
+        var key = await BuildKeyAsync(cacheKey, group, cancellationToken);
 
-        if (memoryCache.TryGetValue(key, out T? cachedValue))
-            return cachedValue;
-
-        var value = await factory(cancellationToken);
-
-        if (value is null)
-            return value;
-
-        memoryCache.Set(key, value, BuildEntryOptions(settings ?? cacheOptions.Value.ToSettings()));
-
-        return value;
+        return await cache.GetOrSetAsync(
+                key, 
+                factory, 
+                settings ?? cacheOptions.Value.ToSettings(), 
+                cancellationToken);
     }
 
-    public Task RemoveAsync(string cacheKey, CancellationToken cancellationToken = default)
-    {
-        memoryCache.Remove(cacheKey);
-        return Task.CompletedTask;
-    }
+    public Task RemoveAsync(string cacheKey, CancellationToken cancellationToken = default) =>
+        cache.RemoveAsync(cacheKey, cancellationToken);
 
-    public Task InvalidateGroupAsync(string group, CancellationToken cancellationToken = default)
-    {
-        memoryCache.Set(GroupVersionKey(group), NewVersion(), GroupVersionEntryOptions());
-        return Task.CompletedTask;
-    }
+    public Task InvalidateGroupAsync(string group, CancellationToken cancellationToken = default) =>
+        cache.SetAsync(GroupVersionKey(group), NewVersion(), settings: null, cancellationToken);
 
-    private string BuildKey(string cacheKey, string? group)
+    private async ValueTask<string> BuildKeyAsync(string cacheKey, string? group, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(group))
             return cacheKey;
 
-        return $"{group}:v={GetGroupVersion(group)}:{cacheKey}";
+        return $"{group}:v={await GetGroupVersionAsync(group, cancellationToken)}:{cacheKey}";
     }
 
-    private string GetGroupVersion(string group) =>
-        memoryCache.GetOrCreate(GroupVersionKey(group), entry =>
-        {
-            entry.SetOptions(GroupVersionEntryOptions());
-            return NewVersion();
-        })!;
+    private async ValueTask<string> GetGroupVersionAsync(string group, CancellationToken cancellationToken)
+    {
+        var versionKey = GroupVersionKey(group);
+
+        var version = await cache.GetAsync<string>(versionKey, cancellationToken);
+        if (version is not null)
+            return version;
+
+        version = NewVersion();
+        await cache.SetAsync(versionKey, version, settings: null, cancellationToken);
+        return version;
+    }
 
     private static string GroupVersionKey(string group) => $"{GroupVersionPrefix}:{group}";
 
     private static string NewVersion() => Guid.NewGuid().ToString("N");
-
-    private static MemoryCacheEntryOptions GroupVersionEntryOptions() => new()
-    {
-        Priority = CacheItemPriority.NeverRemove,
-        Size = EntrySize
-    };
-
-    private static MemoryCacheEntryOptions BuildEntryOptions(CacheEntrySettings settings)
-    {
-        var options = new MemoryCacheEntryOptions
-        {
-            AbsoluteExpirationRelativeToNow = settings.AbsoluteExpiration,
-            Size = EntrySize
-        };
-
-        if (settings.SlidingExpiration is { } sliding && sliding > TimeSpan.Zero)
-            options.SlidingExpiration = sliding;
-
-        return options;
-    }
 }
