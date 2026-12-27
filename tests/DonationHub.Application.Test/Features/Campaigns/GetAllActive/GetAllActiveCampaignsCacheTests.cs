@@ -16,7 +16,9 @@ using DonationHub.Domain.ValueObjects;
 using DonationHub.Infrastructure.Persistence.Cache;
 using FluentAssertions;
 using MediatR;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
 
@@ -24,7 +26,7 @@ namespace DonationHub.Application.Test.Features.Campaigns.GetAllActive;
 
 // Uses the real CacheService and the real handlers. Only the database is replaced:
 // GetPagedResultAsync is the call that runs the SQL, so counting it counts the database reads.
-public sealed class GetAllActiveCampaignsCacheTests : IDisposable
+public sealed class GetAllActiveCampaignsCacheTests
 {
     private readonly List<Campaign> _database = [];
     private readonly Category _category = Category.Create("الصحة", "Health", null, null);
@@ -34,15 +36,16 @@ public sealed class GetAllActiveCampaignsCacheTests : IDisposable
     private readonly Mock<IMediator> _mediator = new();
     private readonly Mock<ICampaignAuthorizationService> _authorization = new();
     private readonly FakeTimeProvider _timeProvider;
-    private readonly MemoryCache _memoryCache = new(new MemoryCacheOptions { SizeLimit = 1024 });
+    private readonly MemoryDistributedCache _distributedCache = new(Microsoft.Extensions.Options.Options.Create(new MemoryDistributedCacheOptions()));
     private readonly CacheService _cache;
 
     public GetAllActiveCampaignsCacheTests()
     {
         _timeProvider = new FakeTimeProvider(_now);
         _cache = new CacheService(
-            _memoryCache,
-            Microsoft.Extensions.Options.Options.Create(new CacheOptions { AbsoluteMinutes = 5, SlidingSeconds = 30 }));
+            _distributedCache,
+            Microsoft.Extensions.Options.Options.Create(new CacheOptions { AbsoluteMinutes = 5, SlidingSeconds = 30 }),
+            NullLogger<CacheService>.Instance);
 
         _repository.Setup(r => r.GetAll()).Returns(() => _database.AsQueryable());
         _repository
@@ -77,7 +80,6 @@ public sealed class GetAllActiveCampaignsCacheTests : IDisposable
             _now.AddDays(30), _category.Id, null, Guid.NewGuid(), _now));
     }
 
-    public void Dispose() => _memoryCache.Dispose();
 
     [Fact]
     public async Task GetAllActive_WhenCalledTwice_ReadsDatabaseOnce()
