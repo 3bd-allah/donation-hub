@@ -6,6 +6,7 @@ using DonationHub.Application.Features.Categories.Commands.Delete;
 using DonationHub.Application.Features.Categories.Commands.Update;
 using DonationHub.Application.Features.Categories.Queries.GetAll;
 using DonationHub.Application.Features.Categories.Queries.GetById;
+using DonationHub.Application.Resources;
 using DonationHub.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -20,11 +21,46 @@ namespace DonationHub.Api.Controllers
         [HttpGet]
         public async Task<ActionResult<EndpointResponse<List<CategoryViewModel>>>> GetAll(CancellationToken ct)
         {
-            var result = await sender.Send(new CategoriesListQuery(), ct);
+            var result = await sender.Send(new CategoriesListQuery(RequestLanguage), ct);
 
             var response = ResultMapper.Map(result, dtoList =>
             {
                 return dtoList.Select(e => new CategoryViewModel(
+                    e.Id,
+                    e.Name,
+                    e.Description)).ToList();
+            });
+            return StatusCode(response.StatusCode, response);
+        }
+
+        [AllowAnonymous]
+        [HttpGet("{id:guid:required}")]
+        public async Task<ActionResult<EndpointResponse<CategoryByIdViewModel>>> GetById(Guid id, CancellationToken ct)
+        {
+            var result = await sender.Send(new GetCategoryByIdQuery(id, RequestLanguage), ct);
+
+            var response = ResultMapper.Map(result, dto =>
+            {
+                return new CategoryByIdViewModel(
+                    dto.Name,
+                    dto.Description,
+                    Campaigns: [.. dto.Campaigns.Select(c => new CampaignInCategoryItemViewModel(
+                        c.Title,
+                        c.Description,
+                        c.Status.ToString())) ]);
+            });
+            return StatusCode(response.StatusCode, response);
+        }
+
+        [Authorize(Roles = nameof(Roles.Admin))]
+        [HttpGet("admin")]
+        public async Task<ActionResult<EndpointResponse<List<CategoryForAdminViewModel>>>> GetAllForAdmin(CancellationToken ct)
+        {
+            var result = await sender.Send(new CategoriesListForAdminQuery(), ct);
+
+            var response = ResultMapper.Map(result, dtoList =>
+            {
+                return dtoList.Select(e => new CategoryForAdminViewModel(
                     e.Id,
                     e.NameAr,
                     e.NameEn,
@@ -34,20 +70,20 @@ namespace DonationHub.Api.Controllers
             return StatusCode(response.StatusCode, response);
         }
 
-        [AllowAnonymous]
-        [HttpGet("{id:guid:required}")]
-        public async Task<ActionResult<EndpointResponse<CategoryByIdViewModel>>> GetById(Guid id, CancellationToken ct)
+        [Authorize(Roles = nameof(Roles.Admin))]
+        [HttpGet("admin/{id:guid:required}")]
+        public async Task<ActionResult<EndpointResponse<CategoryByIdForAdminViewModel>>> GetByIdForAdmin(Guid id, CancellationToken ct)
         {
-            var result = await sender.Send(new GetCategoryByIdQuery(id), ct);
+            var result = await sender.Send(new GetCategoryByIdForAdminQuery(id), ct);
 
             var response = ResultMapper.Map(result, dto =>
             {
-                return new CategoryByIdViewModel(
+                return new CategoryByIdForAdminViewModel(
                     dto.NameAr,
                     dto.NameEn,
                     dto.DescriptionAr,
                     dto.DescriptionEn,
-                    Campaigns: [.. dto.Campaigns.Select(c => new CampaignInCategoryItemViewModel(
+                    Campaigns: [.. dto.Campaigns.Select(c => new CampaignInCategoryItemForAdminViewModel(
                         c.TitleAr,
                         c.TitleEn,
                         c.DescriptionAr,
@@ -71,7 +107,7 @@ namespace DonationHub.Api.Controllers
                     request.DescriptionAr , 
                     request.DescriptionEn), ct);
 
-            var response = ResultMapper.Map(result, "Created", StatusCodes.Status201Created);
+            var response = ResultMapper.Map(result, MessageKeys.Success.Created, StatusCodes.Status201Created);
 
             return StatusCode(response.StatusCode, response);
         }
@@ -104,7 +140,7 @@ namespace DonationHub.Api.Controllers
         public async Task<ActionResult<EndpointResponse>> Delete(Guid id, CancellationToken ct)
         {
             var result = await sender.Send(new DeleteCategoryCommand(id), ct);
-            var response = ResultMapper.Map(result, "Deleted Successfullt", StatusCodes.Status204NoContent);   
+            var response = ResultMapper.Map(result, MessageKeys.Success.Deleted, StatusCodes.Status204NoContent);   
             return StatusCode(response.StatusCode, response);
         }
     }

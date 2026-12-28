@@ -1,43 +1,45 @@
-﻿using DonationHub.Domain.Enums;
+﻿using DonationHub.Application.Resources;
+using DonationHub.Domain.Enums;
 using FluentValidation;
+using Microsoft.Extensions.Localization;
 
 namespace DonationHub.Application.Features.Campaigns.Commands.Update;
 
 public sealed class UpdateCampaignCommandValidator : AbstractValidator<UpdateCampaignCommand>
 {
-    public UpdateCampaignCommandValidator()
+    public UpdateCampaignCommandValidator(IStringLocalizer<SharedResource> localizer)
     {
         RuleFor(x => x.TitleAr)
-           .NotEmpty().WithMessage("Title ar is required.")
-           .MaximumLength(100).WithMessage("Title ar cannot be more than 100 chars.");
+           .NotEmpty().WithMessage(_ => localizer[MessageKeys.Validation.TitleArRequired])
+           .MaximumLength(100).WithMessage(_ => localizer[MessageKeys.Validation.TitleArMaxLength]);
 
         RuleFor(x => x.TitleEn)
-            .NotEmpty().WithMessage("Title en is required")
-            .MaximumLength(100).WithMessage("Title en cannot be more than 100 chars.");
+            .NotEmpty().WithMessage(_ => localizer[MessageKeys.Validation.TitleEnRequired])
+            .MaximumLength(100).WithMessage(_ => localizer[MessageKeys.Validation.TitleEnMaxLength]);
 
         RuleFor(x => x.DescriptionAr)
-            .NotEmpty().WithMessage("Description ar is required.")
-            .MaximumLength(500).WithMessage("Description ar cannot be more than 500chars");
+            .NotEmpty().WithMessage(_ => localizer[MessageKeys.Validation.DescriptionArRequired])
+            .MaximumLength(500).WithMessage(_ => localizer[MessageKeys.Validation.DescriptionArMaxLength]);
 
         RuleFor(x => x.DescriptionEn)
-            .NotEmpty().WithMessage("Description en is required.")
-            .MaximumLength(500).WithMessage("Description en cannot be more than 500chars");
+            .NotEmpty().WithMessage(_ => localizer[MessageKeys.Validation.DescriptionEnRequired])
+            .MaximumLength(500).WithMessage(_ => localizer[MessageKeys.Validation.DescriptionEnMaxLength]);
 
         RuleFor(x => x.GoalAmount)
-            .NotEmpty().WithMessage("Goal Amount is required.")
-            .GreaterThan(0).WithMessage("Goal Amount should be greater than zero.");
+            .NotEmpty().WithMessage(_ => localizer[MessageKeys.Validation.GoalAmountRequired])
+            .GreaterThan(0).WithMessage(_ => localizer[MessageKeys.Validation.GoalAmountGreaterThanZero]);
 
         RuleFor(x => x.Currency)
-            .NotEmpty().WithMessage("Currency is required.")
-            .IsEnumName(typeof(Currency)).WithMessage("Currency should be valid currency code.");
+            .NotEmpty().WithMessage(_ => localizer[MessageKeys.Validation.CurrencyRequired])
+            .IsEnumName(typeof(Currency)).WithMessage(_ => localizer[MessageKeys.Validation.CurrencyInvalid]);
 
         RuleFor(x => x.EndDate)
-            .NotEmpty().WithMessage("End Date is required.");
+            .NotEmpty().WithMessage(_ => localizer[MessageKeys.Validation.EndDateRequired]);
 
         RuleFor(x => x.CategoryId)
-            .NotEmpty().WithMessage("Category Id is required.");
+            .NotEmpty().WithMessage(_ => localizer[MessageKeys.Validation.CategoryIdRequired]);
 
         RuleFor(x => x.BannerFileName)
-            .MaximumLength(100).WithMessage("Banner file name cannot be more than 100 chars.");
+            .MaximumLength(100).WithMessage(_ => localizer[MessageKeys.Validation.BannerFileNameMaxLength]);
     }
 }

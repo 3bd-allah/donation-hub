@@ -2,15 +2,13 @@
 using DonationHub.Application.Abstractions.Persistence;
 using DonationHub.Application.Features.Campaigns.Common;
 using DonationHub.Application.Shared.Caching;
-using DonationHub.Application.Shared.Helpers;
 using DonationHub.Application.Shared.ResultPattern;
-using DonationHub.Domain.Constants;
 using DonationHub.Domain.Entities;
 using DonationHub.Domain.Enums;
 
 namespace DonationHub.Application.Features.Campaigns.Queries.GetById;
 
-public sealed record GetCampaignByIdQuery(Guid Id, string Language) 
+public sealed record GetCampaignByIdQuery(Guid Id, PreferredLanguage Language) 
     : IQuery<RequestResponse<CampaignDto>>;
 
 
@@ -23,9 +21,7 @@ public sealed class GetCampaignByIdQueryHandler (
     public async Task<RequestResponse<CampaignDto>> Handle(GetCampaignByIdQuery request, CancellationToken cancellationToken)
     {
 
-        string preferredLanguage = Helpers.GetPreferredLanguage(request.Language);
-
-        bool isEnglish = preferredLanguage == WebApplicationConstants.DefaultPreferredLanguage;
+        bool isEnglish = request.Language == PreferredLanguage.en;
 
         var utcNow = timeProvider.GetUtcNow();
 

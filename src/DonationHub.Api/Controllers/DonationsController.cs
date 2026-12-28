@@ -5,6 +5,7 @@ using DonationHub.Api.ViewModels.Donation.Responses;
 using DonationHub.Application.Features.Donations.Commands.Create;
 using DonationHub.Application.Features.Donations.Queries.GetById;
 using DonationHub.Application.Features.Donations.Queries.GetMine;
+using DonationHub.Application.Resources;
 using DonationHub.Application.Shared.Paged;
 using DonationHub.Domain.Enums;
 using MediatR;
@@ -25,7 +26,7 @@ public class DonationsController(ISender sender) : BaseController
 
         var response = ResultMapper.Map(result,
             id => new CreatedDonationResponseViewModel(id),
-            successMessage: "Created",
+            successMessageKey: MessageKeys.Success.Created,
             StatusCodes.Status201Created);
 
         if (!response.Success || response.Data is null)
@@ -38,10 +39,8 @@ public class DonationsController(ISender sender) : BaseController
     [HttpGet("mine")]
     public async Task<ActionResult> Mine([FromQuery] MyDonationsFilterViewModel request, CancellationToken ct)
     {
-        string language = ExtractAcceptLanguage();
-
         var result = await sender.Send(new GetMyDonationsQuery(
-            language,
+            RequestLanguage,
             request.Page,
             request.PageSize,
             request.Status,
@@ -74,9 +73,7 @@ public class DonationsController(ISender sender) : BaseController
     [HttpGet("{id:guid}")]
     public async Task<ActionResult> GetById(Guid id, CancellationToken ct)
     {
-        string language = ExtractAcceptLanguage();
-
-        var result = await sender.Send(new GetDonationByIdQuery(id, language), ct);
+        var result = await sender.Send(new GetDonationByIdQuery(id, RequestLanguage), ct);
 
         var response = ResultMapper.Map(result,
             dto => new DonationByIdResponseViewModel(

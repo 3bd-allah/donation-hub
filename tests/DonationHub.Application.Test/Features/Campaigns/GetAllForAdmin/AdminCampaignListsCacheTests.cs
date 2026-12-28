@@ -6,6 +6,7 @@ using DonationHub.Application.Options;
 using DonationHub.Application.Shared.Caching;
 using DonationHub.Application.Shared.Paged;
 using DonationHub.Domain.Entities;
+using DonationHub.Domain.Enums;
 using DonationHub.Infrastructure.Persistence.Cache;
 using FluentAssertions;
 using Microsoft.Extensions.Caching.Distributed;
@@ -92,8 +93,8 @@ public sealed class AdminCampaignListsCacheTests
         [
             CacheKeys.ActiveCampaignsListForAdmin(new(1, 20, null, null, null, false)),
             CacheKeys.SuccessCampaignsListForAdmin(new(1, 20, null, null, null, false)),
-            CacheKeys.ActiveCampaignsList(new("en", 1, 20, null, null, null, false)),
-            CacheKeys.SuccessCampaignsList(new("en", 1, 20, null, null, null, false))
+            CacheKeys.ActiveCampaignsList(new(PreferredLanguage.en, 1, 20, null, null, null, false)),
+            CacheKeys.SuccessCampaignsList(new(PreferredLanguage.en, 1, 20, null, null, null, false))
         ];
 
         // Assert

@@ -1,36 +1,38 @@
-﻿using DonationHub.Application.Shared.Validation;
+﻿using DonationHub.Application.Resources;
+using DonationHub.Application.Shared.Validation;
 using DonationHub.Domain.Enums;
 using FluentValidation;
+using Microsoft.Extensions.Localization;
 
 namespace DonationHub.Application.Features.Authentication.CreateUser;
 
 public sealed class CreateUserOrchestratorValidator : AbstractValidator<CreateUserOrchestrator>
 {
 
-    public CreateUserOrchestratorValidator()
+    public CreateUserOrchestratorValidator(IStringLocalizer<SharedResource> localizer)
     {
         RuleFor(x => x.Email)
-           .NotEmpty().WithMessage("Email is required.")
-           .MaximumLength(256).WithMessage("email cannot be more than 256 chars.")
-           .EmailAddress().WithMessage("Invalid email format.");
+           .NotEmpty().WithMessage(_ => localizer[MessageKeys.Validation.EmailRequired])
+           .MaximumLength(256).WithMessage(_ => localizer[MessageKeys.Validation.EmailMaxLength])
+           .EmailAddress().WithMessage(_ => localizer[MessageKeys.Validation.EmailInvalid]);
 
         RuleFor(x => x.FullName)
-            .NotEmpty().WithMessage("Full name is required.");
+            .NotEmpty().WithMessage(_ => localizer[MessageKeys.Validation.FullNameRequired]);
 
         RuleFor(x => x.Password)
-            .ApplyPasswordRules();
+            .ApplyPasswordRules(localizer);
             
         RuleFor(x => x.ConfirmPassword)
-            .NotEmpty().WithMessage("Confirm password is required.")
-            .Equal(x => x.Password).WithMessage("Passwords do not match.");
+            .NotEmpty().WithMessage(_ => localizer[MessageKeys.Validation.ConfirmPasswordRequired])
+            .Equal(x => x.Password).WithMessage(_ => localizer[MessageKeys.Validation.ConfirmPasswordMismatch]);
 
         RuleFor(x => x.Role)
-            .NotEmpty().WithMessage("Role of user is requeired.")
-            .IsEnumName(typeof(Roles), false).WithMessage("User role must be valid role");
+            .NotEmpty().WithMessage(_ => localizer[MessageKeys.Validation.RoleRequired])
+            .IsEnumName(typeof(Roles), false).WithMessage(_ => localizer[MessageKeys.Validation.RoleInvalid]);
 
         RuleFor(x => x.PreferredLanguage)
-            .NotEmpty().WithMessage("Preferred Language is required.")
-            .IsEnumName(typeof(PreferredLanguage), false).WithMessage("Preferred Language should be valid language.");
+            .NotEmpty().WithMessage(_ => localizer[MessageKeys.Validation.PreferredLanguageRequired])
+            .IsEnumName(typeof(PreferredLanguage), false).WithMessage(_ => localizer[MessageKeys.Validation.PreferredLanguageInvalid]);
     }
 
 }

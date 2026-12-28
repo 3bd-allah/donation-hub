@@ -1,11 +1,16 @@
-﻿using DonationHub.Domain.Exceptions;
+﻿using DonationHub.Api.Localization;
+using DonationHub.Application.Resources;
+using DonationHub.Domain.Exceptions;
 using DonationHub.Domain.Primitives;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
 
 namespace DonationHub.Api.Exceptions;
 
-public sealed class GlobalExceptionHandler(IProblemDetailsService problemDetailsService) : IExceptionHandler
+public sealed class GlobalExceptionHandler(
+    IProblemDetailsService problemDetailsService,
+    IStringLocalizer<SharedResource> localizer) : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
@@ -31,7 +36,7 @@ public sealed class GlobalExceptionHandler(IProblemDetailsService problemDetails
 
             var problemDetails = new ProblemDetails
             {
-                Title = message,
+                Title = localizer.GetTextOrDefault(code, message),
                 Status = status,
             };
             problemDetails.Extensions["code"] = code;
@@ -41,7 +46,7 @@ public sealed class GlobalExceptionHandler(IProblemDetailsService problemDetails
         {
             return new ProblemDetails()
             {
-                Title = "Something went wrong",
+                Title = localizer[MessageKeys.Common.Unexpected],
                 Status = StatusCodes.Status500InternalServerError,
                 Detail = exception.Message,
             };
@@ -59,7 +64,7 @@ public sealed class GlobalExceptionHandler(IProblemDetailsService problemDetails
             ExceptionType.UnprocessableEntity => (StatusCodes.Status422UnprocessableEntity, baseException.Message, baseException.Code),
             ExceptionType.Failure => (StatusCodes.Status500InternalServerError, baseException.Message, baseException.Code),
             ExceptionType.Unauthorized => (StatusCodes.Status401Unauthorized, baseException.Message, baseException.Code),
-            _=> (500, "Some thing went wrong", "Request Failed")
+            _=> (500, localizer[MessageKeys.Common.Unexpected], "Request Failed")
         };
     }
 }

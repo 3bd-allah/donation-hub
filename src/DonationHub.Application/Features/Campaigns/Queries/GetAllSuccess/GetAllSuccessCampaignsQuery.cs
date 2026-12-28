@@ -2,17 +2,15 @@
 using DonationHub.Application.Abstractions.Persistence;
 using DonationHub.Application.Features.Campaigns.Common;
 using DonationHub.Application.Shared.Caching;
-using DonationHub.Application.Shared.Helpers;
 using DonationHub.Application.Shared.Paged;
 using DonationHub.Application.Shared.ResultPattern;
-using DonationHub.Domain.Constants;
 using DonationHub.Domain.Entities;
 using DonationHub.Domain.Enums;
 
 namespace DonationHub.Application.Features.Campaigns.Queries.GetAllSuccess;
 
 public sealed record GetAllSuccessCampaignsQuery(
-    string Language,
+    PreferredLanguage Language,
     int? Page, // pagination
     int? PageSize,
     string? Search, // filter
@@ -28,9 +26,7 @@ public sealed class GetAllSuccessCampaignsQueryHandler(
 {
     public async Task<RequestResponse<PagedResult<CampaignDto>>> Handle(GetAllSuccessCampaignsQuery request, CancellationToken cancellationToken)
     {
-        string preferredLanguage = Helpers.GetPreferredLanguage(request.Language);
-
-        bool isEnglish = preferredLanguage == WebApplicationConstants.DefaultPreferredLanguage;
+        bool isEnglish = request.Language == PreferredLanguage.en;
 
         var query = repository.GetAll()
             .Where(c => c.Status == CampaignStatus.Completed)
@@ -39,7 +35,8 @@ public sealed class GetAllSuccessCampaignsQueryHandler(
                 request.CategoryId,
                 null,
                 request.SortBy,
-                request.Descending
+                request.Descending,
+                request.Language
             ).Select(
                 c => new CampaignDto
                 {

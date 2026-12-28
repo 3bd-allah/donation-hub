@@ -5,6 +5,7 @@ using DonationHub.Api.ViewModels.Donation.Responses;
 using DonationHub.Application.Features.Authentication.CreateUser;
 using DonationHub.Application.Features.Donations.Commands.MarkSucceeded;
 using DonationHub.Application.Features.Donations.Queries.GetAllForAdmin;
+using DonationHub.Application.Resources;
 using DonationHub.Application.Shared.Paged;
 using DonationHub.Domain.Enums;
 using MediatR;
@@ -28,7 +29,7 @@ namespace DonationHub.Api.Controllers
                 request.PreferredLanguage!), ct);
 
             var response = ResultMapper.Map(result,
-                successMessage: "User Created Successfully",
+                successMessageKey: MessageKeys.Success.UserCreated,
                 successStatusCode: 201);
 
             return StatusCode(response.StatusCode, response);
@@ -80,7 +81,7 @@ namespace DonationHub.Api.Controllers
             var result = await sender.Send(new MarkDonationSucceededCommand(id), ct);
 
             var response = ResultMapper.Map(result,
-                successMessage: "Donation marked as succeeded",
+                successMessageKey: MessageKeys.Success.DonationSucceeded,
                 successStatusCode: StatusCodes.Status200OK);
 
             return StatusCode(response.StatusCode, response);

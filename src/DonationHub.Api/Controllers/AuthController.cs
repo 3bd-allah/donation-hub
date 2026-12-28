@@ -6,6 +6,7 @@ using DonationHub.Application.Features.Authentication.Login;
 using DonationHub.Application.Features.Authentication.Logout;
 using DonationHub.Application.Features.Authentication.Register;
 using DonationHub.Application.Features.RefreshTokens.Orchestrators.Refresh;
+using DonationHub.Application.Resources;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -27,7 +28,7 @@ public class AuthController(ISender sender) : BaseController
 
         var response = ResultMapper.Map(
             result: result,
-            successMessage: "Registered successfully",
+            successMessageKey: MessageKeys.Success.Registered,
             successStatusCode: StatusCodes.Status201Created);
 
         return StatusCode(response.StatusCode, response);
@@ -51,7 +52,7 @@ public class AuthController(ISender sender) : BaseController
                 dto.AccessTokenExpiresAt,
                 dto.RefreshToken);
         } ,
-        "Login Successfully",
+        MessageKeys.Success.LoggedIn,
         200);
 
         return StatusCode(response.StatusCode, response);
@@ -82,7 +83,7 @@ public class AuthController(ISender sender) : BaseController
     public async Task<ActionResult<EndpointResponse>> Logout(LogoutRequestViewModel request, CancellationToken ct)
     {
         var result = await sender.Send(new LogoutOrchestrator(request.RefreshToken), ct);
-        var response = ResultMapper.Map(result,"Loggedout successfuly");
+        var response = ResultMapper.Map(result, MessageKeys.Success.LoggedOut);
         
 
         return StatusCode(response.StatusCode, response);

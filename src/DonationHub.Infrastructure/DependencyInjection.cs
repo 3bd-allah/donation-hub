@@ -175,7 +175,7 @@ public static class DependencyInjection
 
         // for development 
         // if a DTO can't be converted to JSON and back, you find out before you move to Redis.
-        services.AddDistributedMemoryCache();
+        //services.AddDistributedMemoryCache();
 
         // Redis: for production 
         services.AddStackExchangeRedisCache(options =>

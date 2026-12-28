@@ -1,18 +1,20 @@
-﻿using DonationHub.Application.Shared.Validation;
+﻿using DonationHub.Application.Resources;
+using DonationHub.Application.Shared.Validation;
 using DonationHub.Domain.Constants;
 using FluentValidation;
+using Microsoft.Extensions.Localization;
 
 namespace DonationHub.Application.Features.Authentication.Login;
 
 public sealed class LoginOrchestratorValidator : AbstractValidator<LoginOrchestrator>
 {
-    public LoginOrchestratorValidator()
+    public LoginOrchestratorValidator(IStringLocalizer<SharedResource> localizer)
     {
         RuleFor(x => x.Email)
-            .NotEmpty().WithMessage("Email is required")
-            .EmailAddress().WithMessage("Invalid email format");
+            .NotEmpty().WithMessage(_ => localizer[MessageKeys.Validation.EmailRequired])
+            .EmailAddress().WithMessage(_ => localizer[MessageKeys.Validation.EmailInvalid]);
 
         RuleFor(x => x.Password)
-            .ApplyPasswordRules();
+            .ApplyPasswordRules(localizer);
     }
 }

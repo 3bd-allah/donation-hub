@@ -12,6 +12,7 @@ using DonationHub.Application.Shared.Caching;
 using DonationHub.Application.Shared.Paged;
 using DonationHub.Application.Shared.ResultPattern;
 using DonationHub.Domain.Entities;
+using DonationHub.Domain.Enums;
 using DonationHub.Domain.ValueObjects;
 using DonationHub.Infrastructure.Persistence.Cache;
 using FluentAssertions;
@@ -85,8 +86,8 @@ public sealed class GetAllActiveCampaignsCacheTests
     public async Task GetAllActive_WhenCalledTwice_ReadsDatabaseOnce()
     {
         // Act
-        var first = await GetListAsync("en");
-        var second = await GetListAsync("en");
+        var first = await GetListAsync(PreferredLanguage.en);
+        var second = await GetListAsync(PreferredLanguage.en);
 
         // Assert
         first.Items.Should().ContainSingle();
@@ -98,10 +99,10 @@ public sealed class GetAllActiveCampaignsCacheTests
     public async Task GetAllActive_WhenLanguageDiffers_CachesEachLanguageSeparately()
     {
         // Act
-        var arabic = await GetListAsync("ar");
-        var english = await GetListAsync("en");
-        var arabicAgain = await GetListAsync("ar");
-        var englishAgain = await GetListAsync("en");
+        var arabic = await GetListAsync(PreferredLanguage.ar);
+        var english = await GetListAsync(PreferredLanguage.en);
+        var arabicAgain = await GetListAsync(PreferredLanguage.ar);
+        var englishAgain = await GetListAsync(PreferredLanguage.en);
 
         // Assert
         arabic.Items.Single().Title.Should().Be("حملة");
@@ -115,8 +116,8 @@ public sealed class GetAllActiveCampaignsCacheTests
     public async Task GetAllActive_WhenPageDiffers_CachesEachPageSeparately()
     {
         // Act
-        await GetListAsync("en", page: 1);
-        await GetListAsync("en", page: 2);
+        await GetListAsync(PreferredLanguage.en, page: 1);
+        await GetListAsync(PreferredLanguage.en, page: 2);
 
         // Assert
         VerifyDatabaseReads(2);
@@ -126,8 +127,8 @@ public sealed class GetAllActiveCampaignsCacheTests
     public async Task GetAllActive_AfterUpdate_ReturnsNewTitleInBothLanguages()
     {
         // Arrange: both languages are cached
-        await GetListAsync("en");
-        await GetListAsync("ar");
+        await GetListAsync(PreferredLanguage.en);
+        await GetListAsync(PreferredLanguage.ar);
         var campaign = _database.Single();
         var evictions = new CacheEvictions(_cache);
         var handler = new UpdateCampaignCommandHandler(
@@ -143,8 +144,8 @@ public sealed class GetAllActiveCampaignsCacheTests
 
         // Assert
         result.Success.Should().BeTrue();
-        (await GetListAsync("en")).Items.Single().Title.Should().Be("Updated campaign");
-        (await GetListAsync("ar")).Items.Single().Title.Should().Be("حملة معدلة");
+        (await GetListAsync(PreferredLanguage.en)).Items.Single().Title.Should().Be("Updated campaign");
+        (await GetListAsync(PreferredLanguage.ar)).Items.Single().Title.Should().Be("حملة معدلة");
         VerifyDatabaseReads(4);
     }
 
@@ -152,7 +153,7 @@ public sealed class GetAllActiveCampaignsCacheTests
     public async Task GetAllActive_AfterCreate_ReturnsNewCampaign()
     {
         // Arrange
-        await GetListAsync("en");
+        await GetListAsync(PreferredLanguage.en);
         var evictions = new CacheEvictions(_cache);
         var handler = new CreateCampaignCommandHandler(
             _mediator.Object, _repository.Object, Mock.Of<ICurrentUser>(), _timeProvider, evictions);
@@ -167,14 +168,14 @@ public sealed class GetAllActiveCampaignsCacheTests
 
         // Assert
         result.Success.Should().BeTrue();
-        (await GetListAsync("en")).Items.Select(c => c.Title).Should().BeEquivalentTo("Campaign", "New campaign");
+        (await GetListAsync(PreferredLanguage.en)).Items.Select(c => c.Title).Should().BeEquivalentTo("Campaign", "New campaign");
     }
 
     [Fact]
     public async Task GetAllActive_AfterDelete_NoLongerReturnsCampaign()
     {
         // Arrange
-        await GetListAsync("en");
+        await GetListAsync(PreferredLanguage.en);
         var evictions = new CacheEvictions(_cache);
         var handler = new DeleteCampaignCommandHandler(_repository.Object, _authorization.Object, evictions);
 
@@ -184,7 +185,7 @@ public sealed class GetAllActiveCampaignsCacheTests
 
         // Assert
         result.Success.Should().BeTrue();
-        (await GetListAsync("en")).Items.Should().BeEmpty();
+        (await GetListAsync(PreferredLanguage.en)).Items.Should().BeEmpty();
     }
 
     private void Store(Campaign campaign)
@@ -193,7 +194,7 @@ public sealed class GetAllActiveCampaignsCacheTests
         _database.Add(campaign);
     }
 
-    private async Task<PagedResult<CampaignDto>> GetListAsync(string language, int? page = null)
+    private async Task<PagedResult<CampaignDto>> GetListAsync(PreferredLanguage language, int? page = null)
     {
         // A new handler per call, like a new HTTP request. Only the cache is shared.
         var handler = new GetAllActiveCampaignsQueryHandler(_repository.Object, _timeProvider, _cache);

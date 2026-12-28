@@ -1,4 +1,5 @@
 ﻿using DonationHub.Application.Features.Authentication.Register;
+using DonationHub.Application.Test.Localization;
 using FluentAssertions;
 
 namespace DonationHub.Application.Test.Features.Authentication.Register;
@@ -6,7 +7,7 @@ namespace DonationHub.Application.Test.Features.Authentication.Register;
 public class RegisterValidatorTest
 {
 
-    private readonly RegisterOrchestratorValidator _validator = new();
+    private readonly RegisterOrchestratorValidator _validator = new(TestLocalizer.Create());
     private static RegisterOrchestrator CreateValidRegisterCommand()
         => new(
             "test@gmail.com",

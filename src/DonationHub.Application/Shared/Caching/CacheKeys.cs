@@ -1,6 +1,7 @@
 ﻿using DonationHub.Application.Features.Campaigns.Queries.GetAllActive;
 using DonationHub.Application.Features.Campaigns.Queries.GetAllSuccess;
 using DonationHub.Application.Features.Campaigns.Queries.GetById;
+using DonationHub.Application.Features.Categories.Queries.GetAll;
 using DonationHub.Application.Shared.Paged;
 using DonationHub.Domain.Enums;
 
@@ -15,20 +16,20 @@ public static class CacheKeys
     public static string CampaignDetails(GetCampaignByIdQuery query) =>
         CampaignDetails(query.Id, query.Language);
 
-    private static string CampaignDetails(Guid campaignId, string language) =>
-        $"{CampaignsPrefix}:details:{Language(language)}:{campaignId}";
+    private static string CampaignDetails(Guid campaignId, PreferredLanguage language) =>
+        $"{CampaignsPrefix}:details:{language}:{campaignId}";
 
     public static IReadOnlyList<string> CampaignDetailsForAllLanguages(Guid campaignId) =>
         Enum.GetValues<PreferredLanguage>()
-            .Select(language => CampaignDetails(campaignId, language.ToString()))
+            .Select(language => CampaignDetails(campaignId, language))
             .ToList();
 
     public static string ActiveCampaignsList(GetAllActiveCampaignsQuery query) =>
-        $"{CampaignsPrefix}:list:{Language(query.Language)}:" +
+        $"{CampaignsPrefix}:list:{query.Language}:" +
         ListParameters(query.Page, query.PageSize, query.Search, query.CategoryId, query.SortBy, query.Descending);
 
     public static string SuccessCampaignsList(GetAllSuccessCampaignsQuery query) =>
-        $"{CampaignsPrefix}:success:{Language(query.Language)}:" +
+        $"{CampaignsPrefix}:success:{query.Language}:" +
         ListParameters(query.Page, query.PageSize, query.Search, query.CategoryId, query.SortBy, query.Descending);
 
     public static string ActiveCampaignsListForAdmin(GetAllActiveCampaignsForAdminQuery query) =>
@@ -39,15 +40,15 @@ public static class CacheKeys
         $"{CampaignsPrefix}:admin:success:" +
         ListParameters(query.Page, query.PageSize, query.Search, query.CategoryId, query.SortBy, query.Descending);
 
-    public static string CategoriesList() => $"{CategoriesPrefix}:list";
+    public static string CategoriesList(CategoriesListQuery query) =>
+        $"{CategoriesPrefix}:list:{query.Language}";
+
+    public static string CategoriesListForAdmin() => $"{CategoriesPrefix}:admin:list";
 
     private static string ListParameters(
         int? page, int? pageSize, string? search, Guid? categoryId, string? sortBy, bool descending) =>
         $"page={Page(page)}:size={PageSize(pageSize)}:cat={categoryId?.ToString() ?? EmptyValue}" +
         $":search={Text(search)}:sort={Text(sortBy)}:desc={descending.ToString().ToLowerInvariant()}";
-
-    private static string Language(string language) =>
-        Helpers.Helpers.GetPreferredLanguage(language);
 
     private static int Page(int? page) =>
         page is null || page < PagedResult<object>.DefaultPageNumber

@@ -1,15 +1,18 @@
 using Asp.Versioning;
 using DonationHub.Api.Exceptions;
 using DonationHub.Api.Infrastructure;
+using DonationHub.Api.Localization;
 using DonationHub.Api.RateLimiting;
 using DonationHub.Application;
 using DonationHub.Application.Abstractions.Authentication;
+using DonationHub.Application.Resources;
 using DonationHub.Infrastructure;
 using DonationHub.Infrastructure.Persistence;
 using DonationHub.Infrastructure.Persistence.Seed;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using Microsoft.OpenApi;
 using Scalar.AspNetCore;
 using System.Globalization;
@@ -26,7 +29,11 @@ public class Program
         var builder = WebApplication.CreateBuilder(args);
 
         // Add services to the container.
-        builder.Services.AddControllers();
+        builder.Services.AddControllers()
+            .AddDataAnnotationsLocalization(options =>
+                options.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(SharedResource)));
+
+        builder.Services.AddApiLocalization();
 
         // Problem Details
         builder.Services.AddProblemDetails(options =>
@@ -34,6 +41,12 @@ public class Program
             options.CustomizeProblemDetails = context =>
             {
                 context.ProblemDetails.Extensions["traceId"] = context.HttpContext.TraceIdentifier;
+
+                if (context.ProblemDetails is HttpValidationProblemDetails or ValidationProblemDetails)
+                {
+                    context.ProblemDetails.Title = context.HttpContext.RequestServices
+                        .GetRequiredService<IStringLocalizer<SharedResource>>()[MessageKeys.Common.ValidationFailed];
+                }
             };
         });
 
@@ -132,12 +145,15 @@ public class Program
                         ((int)retryAfter.TotalSeconds).ToString(NumberFormatInfo.InvariantInfo);
                 }
 
+                var localizer = httpContext.RequestServices
+                    .GetRequiredService<IStringLocalizer<SharedResource>>();
+
                 var problem = new ProblemDetails
                 {
                     Type = "https://datatracker.ietf.org/doc/html/rfc6585#section-4",
-                    Title = "Too many requests",
+                    Title = localizer[MessageKeys.Common.RateLimited],
                     Status = StatusCodes.Status429TooManyRequests,
-                    Detail = "You have exceeded the rate limit for this endpoint. Slow down and retry after the Retry-After header value.",
+                    Detail = localizer[MessageKeys.Common.RateLimitedDetail],
                     Instance = httpContext.Request.Path
                 };
                 problem.Extensions["traceId"] = httpContext.TraceIdentifier;
@@ -201,6 +217,9 @@ public class Program
         });
 
         var app = builder.Build();
+
+        // First, so everything after it sees the request culture, including the exception handler.
+        app.UseRequestLocalization();
 
         app.UseExceptionHandler();
         // Configure the HTTP request pipeline.

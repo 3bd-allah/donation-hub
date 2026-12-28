@@ -9,6 +9,7 @@ using DonationHub.Application.Features.Campaigns.Queries.GetAllActive;
 using DonationHub.Application.Features.Campaigns.Queries.GetAllSuccess;
 using DonationHub.Application.Features.Campaigns.Queries.GetById;
 using DonationHub.Application.Features.Campaigns.Queries.GetOwnedCampaignsManager;
+using DonationHub.Application.Resources;
 using DonationHub.Application.Shared.Paged;
 using DonationHub.Domain.Enums;
 using MediatR;
@@ -38,7 +39,7 @@ public class CampaignsController ( ISender sender ) : BaseController
 
         var response = ResultMapper.Map(result,
             dtoId => new {Id = dtoId},
-            successMessage: "Created",
+            successMessageKey: MessageKeys.Success.Created,
             StatusCodes.Status201Created);
 
         var id = response.Data?.Id;
@@ -54,9 +55,7 @@ public class CampaignsController ( ISender sender ) : BaseController
     [HttpGet("{id:guid}")]
     public async Task<ActionResult> GetById (Guid id, CancellationToken ct)
     {
-        string language = ExtractAcceptLanguage();
-
-        var result = await sender.Send(new GetCampaignByIdQuery(id, language), ct);
+        var result = await sender.Send(new GetCampaignByIdQuery(id, RequestLanguage), ct);
 
         var response = ResultMapper.Map(result,
             dto => new CampaignByIdResponseViewModel(
@@ -118,10 +117,8 @@ public class CampaignsController ( ISender sender ) : BaseController
     [HttpGet]
     public async Task<ActionResult> GetAllActive ([FromQuery] PagedQueryFilterViewModel request, CancellationToken ct)
     {
-        string language = ExtractAcceptLanguage();
-
         var result = await sender.Send(new GetAllActiveCampaignsQuery(
-            language,
+            RequestLanguage,
             request.Page,
             request.PageSize,
             request.Search,
@@ -159,10 +156,8 @@ public class CampaignsController ( ISender sender ) : BaseController
     [HttpGet("success-stories")]
     public async Task<ActionResult> GetAllSuccess ([FromQuery] PagedQueryFilterViewModel request, CancellationToken ct)
     {
-        string language = ExtractAcceptLanguage();
-
         var result = await sender.Send(new GetAllSuccessCampaignsQuery(
-            language,
+            RequestLanguage,
             request.Page,
             request.PageSize,
             request.Search,
@@ -304,7 +299,7 @@ public class CampaignsController ( ISender sender ) : BaseController
             ), ct);
 
         var response = ResultMapper.Map(result,
-            successMessage: "Updated Successfully",
+            successMessageKey: MessageKeys.Success.Updated,
             StatusCodes.Status200OK);
 
         return StatusCode(response.StatusCode, response);
@@ -318,7 +313,7 @@ public class CampaignsController ( ISender sender ) : BaseController
         var result = await sender.Send(new DeleteCampaignCommand (id), ct);
 
         var response = ResultMapper.Map(result,
-            successMessage: "Deleted Successfully",
+            successMessageKey: MessageKeys.Success.Deleted,
             StatusCodes.Status204NoContent);
 
         return StatusCode(response.StatusCode, response);

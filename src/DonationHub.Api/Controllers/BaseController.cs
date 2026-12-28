@@ -1,6 +1,8 @@
 ﻿using Asp.Versioning;
-using DonationHub.Domain.Constants;
+using DonationHub.Api.Shared;
+using DonationHub.Domain.Enums;
 using Microsoft.AspNetCore.Mvc;
+using System.Globalization;
 
 namespace DonationHub.Api.Controllers;
 
@@ -9,12 +11,10 @@ namespace DonationHub.Api.Controllers;
 [Route("api/v{version:apiversion}/[controller]")]
 public abstract class BaseController : ControllerBase
 {
-    protected string ExtractAcceptLanguage()
-    {
-        string acceptLanguage = Request.Headers.AcceptLanguage.ToString();
+    protected ResultMapper ResultMapper =>
+        HttpContext.RequestServices.GetRequiredService<ResultMapper>();
 
-        return string.IsNullOrEmpty(acceptLanguage) || acceptLanguage.Length < 2
-            ? WebApplicationConstants.DefaultPreferredLanguage
-            : acceptLanguage[..2];
-    }
+    // UseRequestLocalization sets this culture. It is the only source of the request language.
+    protected PreferredLanguage RequestLanguage =>
+        Enum.Parse<PreferredLanguage>(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
 }

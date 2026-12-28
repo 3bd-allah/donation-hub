@@ -1,11 +1,12 @@
 ﻿using DonationHub.Application.Features.Donations.Commands.Create;
+using DonationHub.Application.Test.Localization;
 using FluentAssertions;
 
 namespace DonationHub.Application.Test.Features.Donations.Create;
 
 public class CreateDonationCommandValidatorTests
 {
-    private readonly CreateDonationCommandValidator _validator = new();
+    private readonly CreateDonationCommandValidator _validator = new(TestLocalizer.Create());
 
     [Fact]
     public async Task Validate_WhenCampaignIdIsEmpty_Fails()

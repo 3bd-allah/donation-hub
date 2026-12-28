@@ -1,11 +1,12 @@
 ﻿using DonationHub.Application.Features.Campaigns.Commands.Create;
+using DonationHub.Application.Test.Localization;
 using FluentAssertions;
 
 namespace DonationHub.Application.Test.Features.Campaigns.Create
 {
     public class CampaignValidatorsTest
     {
-        private readonly CreateCampaignCommandValidator _validator = new();
+        private readonly CreateCampaignCommandValidator _validator = new(TestLocalizer.Create());
 
         private static CreateCampaignCommand CreateValidCommand() =>
             new(

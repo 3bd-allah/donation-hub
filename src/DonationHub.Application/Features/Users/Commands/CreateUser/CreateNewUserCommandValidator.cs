@@ -1,30 +1,32 @@
-﻿using DonationHub.Application.Shared.Validation;
+﻿using DonationHub.Application.Resources;
+using DonationHub.Application.Shared.Validation;
 using DonationHub.Domain.Constants;
 using DonationHub.Domain.Enums;
 using FluentValidation;
+using Microsoft.Extensions.Localization;
 
 namespace DonationHub.Application.Features.Users.Commands.CreateUser;
 
 public sealed class CreateNewUserCommandValidator : AbstractValidator<CreateNewUserCommand>
 {
-    public CreateNewUserCommandValidator()
+    public CreateNewUserCommandValidator(IStringLocalizer<SharedResource> localizer)
     {
         RuleFor(x => x.Email)
-           .NotEmpty().WithMessage("Email is required.")
-           .MaximumLength(256).WithMessage("email cannot be more than 256 chars.")
-           .EmailAddress().WithMessage("Invalid email format.");
+           .NotEmpty().WithMessage(_ => localizer[MessageKeys.Validation.EmailRequired])
+           .MaximumLength(256).WithMessage(_ => localizer[MessageKeys.Validation.EmailMaxLength])
+           .EmailAddress().WithMessage(_ => localizer[MessageKeys.Validation.EmailInvalid]);
 
         RuleFor(x => x.FullName)
-            .NotEmpty().WithMessage("Full name is required.");
+            .NotEmpty().WithMessage(_ => localizer[MessageKeys.Validation.FullNameRequired]);
 
         RuleFor(x => x.Password)
-            .ApplyPasswordRules();
+            .ApplyPasswordRules(localizer);
 
         RuleFor(x => x.Role)
-            .NotEmpty().WithMessage("Role of user is requeired.");
+            .NotEmpty().WithMessage(_ => localizer[MessageKeys.Validation.RoleRequired]);
 
         RuleFor(x => x.PreferredLanguage)
-            .NotEmpty().WithMessage("Preferred Language is required.")
-            .IsEnumName(typeof(PreferredLanguage));
+            .NotEmpty().WithMessage(_ => localizer[MessageKeys.Validation.PreferredLanguageRequired])
+            .IsEnumName(typeof(PreferredLanguage)).WithMessage(_ => localizer[MessageKeys.Validation.PreferredLanguageInvalid]);
     }
 }

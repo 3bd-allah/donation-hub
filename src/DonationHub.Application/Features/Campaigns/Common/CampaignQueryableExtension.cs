@@ -11,7 +11,8 @@ public static class CampaignQueryableExtension
         Guid? categoryId,
         string? status,
         string? sortBy, // sorting
-        bool descending)
+        bool descending,
+        PreferredLanguage? searchLanguage = null) // null searches both titles (admin and manager lists)
     {
         if(categoryId.HasValue)
         {
@@ -30,7 +31,12 @@ public static class CampaignQueryableExtension
 
         if (!string.IsNullOrEmpty(search))
         {
-            query = query.Where(c => c.TitleAr.Contains(search) || c.TitleEn.Contains(search));
+            query = searchLanguage switch
+            {
+                PreferredLanguage.ar => query.Where(c => c.TitleAr.Contains(search)),
+                PreferredLanguage.en => query.Where(c => c.TitleEn.Contains(search)),
+                _ => query.Where(c => c.TitleAr.Contains(search) || c.TitleEn.Contains(search))
+            };
         }
 
         

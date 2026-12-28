@@ -2,6 +2,7 @@
 using DonationHub.Application.Behaviors;
 using DonationHub.Application.Features.Campaigns.Commands.Create;
 using DonationHub.Application.Shared.ResultPattern;
+using DonationHub.Application.Test.Localization;
 using FluentAssertions;
 using FluentValidation;
 using FluentValidation.Results;
@@ -40,7 +41,7 @@ public sealed class ValidationBehvaiorTests
             }
         ]);
 
-        var validator = new CreateCampaignCommandValidator();
+        var validator = new CreateCampaignCommandValidator(TestLocalizer.Create());
 
        
         bool nextCalled = false;

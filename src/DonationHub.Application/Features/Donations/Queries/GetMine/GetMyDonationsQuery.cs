@@ -2,16 +2,15 @@
 using DonationHub.Application.Abstractions.Messaging;
 using DonationHub.Application.Abstractions.Persistence;
 using DonationHub.Application.Features.Donations.Common;
-using DonationHub.Application.Shared.Helpers;
 using DonationHub.Application.Shared.Paged;
 using DonationHub.Application.Shared.ResultPattern;
-using DonationHub.Domain.Constants;
 using DonationHub.Domain.Entities;
+using DonationHub.Domain.Enums;
 
 namespace DonationHub.Application.Features.Donations.Queries.GetMine;
 
 public sealed record GetMyDonationsQuery(
-    string Language,
+    PreferredLanguage Language,
     int? Page,
     int? PageSize,
     string? Status,
@@ -29,7 +28,7 @@ public sealed class GetMyDonationsQueryHandler(
         CancellationToken cancellationToken)
     {
         var userId = currentUser.UserId;
-        bool isEnglish = Helpers.GetPreferredLanguage(request.Language) == WebApplicationConstants.DefaultPreferredLanguage;
+        bool isEnglish = request.Language == PreferredLanguage.en;
 
         var query = repository.GetAll()
             .Where(d => d.DonorUserId == userId)

@@ -1,27 +1,29 @@
-﻿using DonationHub.Application.Shared.Validation;
+﻿using DonationHub.Application.Resources;
+using DonationHub.Application.Shared.Validation;
 using DonationHub.Domain.Constants;
 using FluentValidation;
+using Microsoft.Extensions.Localization;
 
 namespace DonationHub.Application.Features.Authentication.Register;
 
 public class RegisterOrchestratorValidator : AbstractValidator<RegisterOrchestrator>
 {
-    public RegisterOrchestratorValidator()
+    public RegisterOrchestratorValidator(IStringLocalizer<SharedResource> localizer)
     {
         RuleFor(x => x.Email)
-            .NotEmpty().WithMessage("Email is required.")
-            .MaximumLength(256).WithMessage("email cannot be more than 256 chars.")
-            .EmailAddress().WithMessage("Invalid email format.");
+            .NotEmpty().WithMessage(_ => localizer[MessageKeys.Validation.EmailRequired])
+            .MaximumLength(256).WithMessage(_ => localizer[MessageKeys.Validation.EmailMaxLength])
+            .EmailAddress().WithMessage(_ => localizer[MessageKeys.Validation.EmailInvalid]);
 
         RuleFor(x => x.FullName)
-            .NotEmpty().WithMessage("Full name is required.")
-            .MaximumLength(100).WithMessage("Full name cannot be more than 100 chars.");
+            .NotEmpty().WithMessage(_ => localizer[MessageKeys.Validation.FullNameRequired])
+            .MaximumLength(100).WithMessage(_ => localizer[MessageKeys.Validation.FullNameMaxLength]);
 
         RuleFor(x => x.Password)
-            .ApplyPasswordRules();
+            .ApplyPasswordRules(localizer);
 
         RuleFor(x => x.ConfirmPassword)
-            .NotEmpty().WithMessage("Confirm password is required.")
-            .Equal(x => x.Password).WithMessage("Passwords do not match.");
+            .NotEmpty().WithMessage(_ => localizer[MessageKeys.Validation.ConfirmPasswordRequired])
+            .Equal(x => x.Password).WithMessage(_ => localizer[MessageKeys.Validation.ConfirmPasswordMismatch]);
     }
 }

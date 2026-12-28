@@ -83,6 +83,7 @@ public class CacheEvictionBehaviorTests
     {
         var services = new ServiceCollection();
         services.AddLogging();
+        services.AddLocalization();
         services.AddApplicationServices();
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton(_unitOfWork.Object);

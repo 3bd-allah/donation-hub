@@ -1,25 +1,27 @@
-﻿using FluentValidation;
+﻿using DonationHub.Application.Resources;
+using FluentValidation;
+using Microsoft.Extensions.Localization;
 
 namespace DonationHub.Application.Features.Categories.Commands.Create;
 
 public sealed class CreateCategoryCommandValidator : AbstractValidator<CreateCategoryCommand>
 {
-    public CreateCategoryCommandValidator()
+    public CreateCategoryCommandValidator(IStringLocalizer<SharedResource> localizer)
     {
         RuleFor(x => x.NameAr)
-            .NotEmpty().WithMessage("Name Arabic can't be empty")
-            .MinimumLength(5).WithMessage("min length of name is 5")
-            .MaximumLength(100).WithMessage("max length of name is 100");
+            .NotEmpty().WithMessage(_ => localizer[MessageKeys.Validation.NameArRequired])
+            .MinimumLength(5).WithMessage(_ => localizer[MessageKeys.Validation.NameArMinLength])
+            .MaximumLength(100).WithMessage(_ => localizer[MessageKeys.Validation.NameArMaxLength]);
 
         RuleFor(x => x.NameEn)
-            .NotEmpty().WithMessage("Name English can't be empty")
-            .MinimumLength(5).WithMessage("min length of name is 5")
-            .MaximumLength(100).WithMessage("max length of name is 100");
+            .NotEmpty().WithMessage(_ => localizer[MessageKeys.Validation.NameEnRequired])
+            .MinimumLength(5).WithMessage(_ => localizer[MessageKeys.Validation.NameEnMinLength])
+            .MaximumLength(100).WithMessage(_ => localizer[MessageKeys.Validation.NameEnMaxLength]);
 
         RuleFor(x => x.DescriptionAr)
-            .MaximumLength(200).WithMessage("max length of description is 200");
+            .MaximumLength(200).WithMessage(_ => localizer[MessageKeys.Validation.DescriptionArMaxLength]);
 
         RuleFor(x => x.DescriptionEn)
-            .MaximumLength(200).WithMessage("max length of description is 200");
+            .MaximumLength(200).WithMessage(_ => localizer[MessageKeys.Validation.DescriptionEnMaxLength]);
     }
 }

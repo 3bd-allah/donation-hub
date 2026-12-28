@@ -141,6 +141,25 @@ One `SaveChangesAsync` is already a transaction. An explicit one is needed here 
 
 **Known limitation.** Donations of a soft-deleted campaign are hidden from the list endpoints, because the campaign query filter applies to the required navigation. `GET /donations/{id}` still returns them.
 
+### Localization (Sprint 3, CMP-11)
+
+Supported cultures are `en` (default) and `ar`. `UseRequestLocalization` picks one from the `Accept-Language` header, and a missing or unsupported header falls back to `en`. It is the first middleware, so the exception handler also sees the culture.
+
+**Two separate problems.**
+- *Stored data* (title, name, description) lives in `Ar` and `En` columns and is never translated. Public campaign and category endpoints return one language. Admin and manager endpoints return both.
+- *Messages* (errors, validation, success) live in `src/DonationHub.Application/Resources`: `SharedResource.resx` is English and `SharedResource.ar.resx` is Arabic, with the same keys.
+
+**Where messages are translated.** `Error` and `DomainException` only carry a code. `ResultMapper` and `GlobalExceptionHandler` look that code up when the response is built, so the Domain does not depend on localization. FluentValidation validators use the same localizer through `WithMessage(_ => localizer[key])`; the lambda matters, because it runs on each request.
+
+**One source for the language.** Controllers pass `RequestLanguage` to queries. The response fields, the title search and the cache keys all use that value.
+
+**Adding an error.** Add its code as a key in both `.resx` files. `SharedResourceTests` fails if a text is missing.
+
+| Method | Path | Access |
+| --- | --- | --- |
+| GET | `/api/v1/categories`, `/api/v1/categories/{id}` | Public, one language |
+| GET | `/api/v1/categories/admin`, `/api/v1/categories/admin/{id}` | Admin, both languages |
+
 ### CancellationToken
 
 The request cancellation token should be forwarded from the controller through MediatR, handlers, repositories, and EF Core asynchronous operations.

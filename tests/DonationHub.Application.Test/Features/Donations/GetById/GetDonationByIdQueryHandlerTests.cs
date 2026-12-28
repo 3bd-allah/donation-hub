@@ -51,7 +51,7 @@ public class GetDonationByIdQueryHandlerTests
         _authorization.Setup(x => x.CanAccessAsync(donation)).ReturnsAsync(true);
 
         // Act
-        var result = await CreateHandler().Handle(new GetDonationByIdQuery(donation.Id, "en"), CancellationToken.None);
+        var result = await CreateHandler().Handle(new GetDonationByIdQuery(donation.Id, PreferredLanguage.en), CancellationToken.None);
 
         // Assert
         result.Success.Should().BeTrue();
@@ -70,7 +70,7 @@ public class GetDonationByIdQueryHandlerTests
         _authorization.Setup(x => x.CanAccessAsync(donation)).ReturnsAsync(false);
 
         // Act
-        var result = await CreateHandler().Handle(new GetDonationByIdQuery(donation.Id, "en"), CancellationToken.None);
+        var result = await CreateHandler().Handle(new GetDonationByIdQuery(donation.Id, PreferredLanguage.en), CancellationToken.None);
 
         // Assert
         result.Success.Should().BeFalse();
@@ -86,7 +86,7 @@ public class GetDonationByIdQueryHandlerTests
             .ReturnsAsync((Donation?)null);
 
         // Act
-        var result = await CreateHandler().Handle(new GetDonationByIdQuery(Guid.NewGuid(), "en"), CancellationToken.None);
+        var result = await CreateHandler().Handle(new GetDonationByIdQuery(Guid.NewGuid(), PreferredLanguage.en), CancellationToken.None);
 
         // Assert
         result.Errors.Should().ContainSingle().Which.Should().Be(DonationErrors.NotFound);

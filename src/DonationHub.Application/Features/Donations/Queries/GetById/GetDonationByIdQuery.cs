@@ -2,14 +2,13 @@
 using DonationHub.Application.Abstractions.Messaging;
 using DonationHub.Application.Abstractions.Persistence;
 using DonationHub.Application.Features.Donations.Common;
-using DonationHub.Application.Shared.Helpers;
 using DonationHub.Application.Shared.ResultPattern;
-using DonationHub.Domain.Constants;
 using DonationHub.Domain.Entities;
+using DonationHub.Domain.Enums;
 
 namespace DonationHub.Application.Features.Donations.Queries.GetById;
 
-public sealed record GetDonationByIdQuery(Guid Id, string Language) : IQuery<RequestResponse<DonationDto>>;
+public sealed record GetDonationByIdQuery(Guid Id, PreferredLanguage Language) : IQuery<RequestResponse<DonationDto>>;
 
 public sealed class GetDonationByIdQueryHandler(
     IBaseRepository<Donation> donationRepository,
@@ -27,7 +26,7 @@ public sealed class GetDonationByIdQueryHandler(
         if (!allowed)
             return DonationErrors.NotFound;
 
-        bool isEnglish = Helpers.GetPreferredLanguage(request.Language) == WebApplicationConstants.DefaultPreferredLanguage;
+        bool isEnglish = request.Language == PreferredLanguage.en;
 
         var campaignTitle = await campaignRepository.FirstOrDefaultAsync(
             c => c.Id == donation.CampaignId,

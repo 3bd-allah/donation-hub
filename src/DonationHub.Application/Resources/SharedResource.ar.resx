@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Auth.AccountDeactivated" xml:space="preserve">
+    <value>هذا الحساب معطّل.</value>
+  </data>
+  <data name="Auth.EmailAlreadyExist" xml:space="preserve">
+    <value>هذا البريد الإلكتروني مسجّل بالفعل.</value>
+  </data>
+  <data name="Auth.InvalidCredentials" xml:space="preserve">
+    <value>البريد الإلكتروني أو كلمة المرور غير صحيحة.</value>
+  </data>
+  <data name="Auth.RefreshTokenInvalid" xml:space="preserve">
+    <value>رمز التحديث غير معروف أو منتهي الصلاحية أو ملغى.</value>
+  </data>
+  <data name="Campaign.ConcurrencyConflict" xml:space="preserve">
+    <value>تم تعديل هذه الحملة من مستخدم آخر. أعد تحميلها ثم حاول مرة أخرى.</value>
+  </data>
+  <data name="Campaign.CurrencyConflict" xml:space="preserve">
+    <value>لا يمكن تغيير عملة الحملة.</value>
+  </data>
+  <data name="Campaign.EndDate" xml:space="preserve">
+    <value>يجب أن يكون تاريخ الانتهاء في المستقبل.</value>
+  </data>
+  <data name="Campaign.EndDateInPast" xml:space="preserve">
+    <value>يجب أن يكون تاريخ الانتهاء في المستقبل.</value>
+  </data>
+  <data name="Campaign.GoalBelowRaised" xml:space="preserve">
+    <value>لا يمكن أن يكون المبلغ المستهدف أقل من المبلغ الذي تم جمعه.</value>
+  </data>
+  <data name="Campaign.InvalidGoalAmount" xml:space="preserve">
+    <value>يجب أن يكون المبلغ المستهدف أكبر من صفر.</value>
+  </data>
+  <data name="Campaign.NotActive" xml:space="preserve">
+    <value>الحملة مكتملة أو منتهية.</value>
+  </data>
+  <data name="Campaign.NotFound" xml:space="preserve">
+    <value>الحملة غير موجودة.</value>
+  </data>
+  <data name="Campaign.Status" xml:space="preserve">
+    <value>الحملة مكتملة أو منتهية.</value>
+  </data>
+  <data name="Category.DuplicateNames" xml:space="preserve">
+    <value>يوجد تصنيف بهذا الاسم بالفعل.</value>
+  </data>
+  <data name="Category.HasCampaigns" xml:space="preserve">
+    <value>لا يمكن حذف تصنيف مرتبط بحملات.</value>
+  </data>
+  <data name="Category.NotFound" xml:space="preserve">
+    <value>التصنيف غير موجود.</value>
+  </data>
+  <data name="Category.Validation" xml:space="preserve">
+    <value>اسم التصنيف مطلوب بالعربية والإنجليزية.</value>
+  </data>
+  <data name="Common.FieldRequired" xml:space="preserve">
+    <value>الحقل {0} مطلوب.</value>
+  </data>
+  <data name="Common.InvalidValue" xml:space="preserve">
+    <value>القيمة '{0}' غير صالحة.</value>
+  </data>
+  <data name="Common.RateLimited" xml:space="preserve">
+    <value>عدد الطلبات كبير جدًا.</value>
+  </data>
+  <data name="Common.RateLimitedDetail" xml:space="preserve">
+    <value>لقد تجاوزت الحد المسموح به من الطلبات. انتظر المدة المحددة في ترويسة Retry-After ثم أعد المحاولة.</value>
+  </data>
+  <data name="Common.RequestFailed" xml:space="preserve">
+    <value>فشل تنفيذ الطلب.</value>
+  </data>
+  <data name="Common.Unexpected" xml:space="preserve">
+    <value>حدث خطأ غير متوقع.</value>
+  </data>
+  <data name="Common.ValidationFailed" xml:space="preserve">
+    <value>حدث خطأ واحد أو أكثر في التحقق من البيانات.</value>
+  </data>
+  <data name="Donation.AmountOutOfRange" xml:space="preserve">
+    <value>مبلغ التبرع خارج الحدود المسموح بها.</value>
+  </data>
+  <data name="Donation.CampaignMismatch" xml:space="preserve">
+    <value>هذا التبرع لا يخص هذه الحملة.</value>
+  </data>
+  <data name="Donation.InvalidReceiptNumber" xml:space="preserve">
+    <value>رقم الإيصال مطلوب.</value>
+  </data>
+  <data name="Donation.InvalidState" xml:space="preserve">
+    <value>التبرع ليس قيد الانتظار ولا يمكن تغييره.</value>
+  </data>
+  <data name="Donation.NotFound" xml:space="preserve">
+    <value>التبرع غير موجود.</value>
+  </data>
+  <data name="Money.InvalidAmount" xml:space="preserve">
+    <value>لا يمكن أن يكون المبلغ سالبًا.</value>
+  </data>
+  <data name="Money.InvalidCurrency" xml:space="preserve">
+    <value>العملة غير صالحة أو غير متطابقة.</value>
+  </data>
+  <data name="Success.Created" xml:space="preserve">
+    <value>تم الإنشاء بنجاح.</value>
+  </data>
+  <data name="Success.Deleted" xml:space="preserve">
+    <value>تم الحذف بنجاح.</value>
+  </data>
+  <data name="Success.DonationSucceeded" xml:space="preserve">
+    <value>تم تأكيد نجاح التبرع.</value>
+  </data>
+  <data name="Success.LoggedIn" xml:space="preserve">
+    <value>تم تسجيل الدخول بنجاح.</value>
+  </data>
+  <data name="Success.LoggedOut" xml:space="preserve">
+    <value>تم تسجيل الخروج بنجاح.</value>
+  </data>
+  <data name="Success.Registered" xml:space="preserve">
+    <value>تم التسجيل بنجاح.</value>
+  </data>
+  <data name="Success.Updated" xml:space="preserve">
+    <value>تم التحديث بنجاح.</value>
+  </data>
+  <data name="Success.UserCreated" xml:space="preserve">
+    <value>تم إنشاء المستخدم بنجاح.</value>
+  </data>
+  <data name="User.NotFound" xml:space="preserve">
+    <value>المستخدم غير موجود.</value>
+  </data>
+  <data name="User.Unauthorized" xml:space="preserve">
+    <value>يجب تسجيل الدخول أولًا.</value>
+  </data>
+  <data name="Validation.Amount.Precision" xml:space="preserve">
+    <value>يجب ألا يحتوي المبلغ على أكثر من منزلتين عشريتين.</value>
+  </data>
+  <data name="Validation.BannerFileName.MaxLength" xml:space="preserve">
+    <value>يجب ألا يزيد اسم ملف الصورة على {MaxLength} حرف.</value>
+  </data>
+  <data name="Validation.CampaignId.Required" xml:space="preserve">
+    <value>معرّف الحملة مطلوب.</value>
+  </data>
+  <data name="Validation.CategoryId.Required" xml:space="preserve">
+    <value>معرّف التصنيف مطلوب.</value>
+  </data>
+  <data name="Validation.ConfirmPassword.Mismatch" xml:space="preserve">
+    <value>كلمتا المرور غير متطابقتين.</value>
+  </data>
+  <data name="Validation.ConfirmPassword.Required" xml:space="preserve">
+    <value>تأكيد كلمة المرور مطلوب.</value>
+  </data>
+  <data name="Validation.Currency.Invalid" xml:space="preserve">
+    <value>رمز العملة غير صالح.</value>
+  </data>
+  <data name="Validation.Currency.Required" xml:space="preserve">
+    <value>العملة مطلوبة.</value>
+  </data>
+  <data name="Validation.DateRange.Invalid" xml:space="preserve">
+    <value>يجب أن يكون تاريخ البداية قبل تاريخ النهاية أو مساويًا له.</value>
+  </data>
+  <data name="Validation.DescriptionAr.MaxLength" xml:space="preserve">
+    <value>يجب ألا يزيد الوصف بالعربية على {MaxLength} حرف.</value>
+  </data>
+  <data name="Validation.DescriptionAr.Required" xml:space="preserve">
+    <value>الوصف بالعربية مطلوب.</value>
+  </data>
+  <data name="Validation.DescriptionEn.MaxLength" xml:space="preserve">
+    <value>يجب ألا يزيد الوصف بالإنجليزية على {MaxLength} حرف.</value>
+  </data>
+  <data name="Validation.DescriptionEn.Required" xml:space="preserve">
+    <value>الوصف بالإنجليزية مطلوب.</value>
+  </data>
+  <data name="Validation.Email.Invalid" xml:space="preserve">
+    <value>صيغة البريد الإلكتروني غير صحيحة.</value>
+  </data>
+  <data name="Validation.Email.MaxLength" xml:space="preserve">
+    <value>يجب ألا يزيد البريد الإلكتروني على {MaxLength} حرفًا.</value>
+  </data>
+  <data name="Validation.Email.Required" xml:space="preserve">
+    <value>البريد الإلكتروني مطلوب.</value>
+  </data>
+  <data name="Validation.EndDate.Required" xml:space="preserve">
+    <value>تاريخ الانتهاء مطلوب.</value>
+  </data>
+  <data name="Validation.FullName.MaxLength" xml:space="preserve">
+    <value>يجب ألا يزيد الاسم الكامل على {MaxLength} حرف.</value>
+  </data>
+  <data name="Validation.FullName.Required" xml:space="preserve">
+    <value>الاسم الكامل مطلوب.</value>
+  </data>
+  <data name="Validation.GoalAmount.GreaterThanZero" xml:space="preserve">
+    <value>يجب أن يكون المبلغ المستهدف أكبر من صفر.</value>
+  </data>
+  <data name="Validation.GoalAmount.Required" xml:space="preserve">
+    <value>المبلغ المستهدف مطلوب.</value>
+  </data>
+  <data name="Validation.NameAr.MaxLength" xml:space="preserve">
+    <value>يجب ألا يزيد الاسم بالعربية على {MaxLength} حرف.</value>
+  </data>
+  <data name="Validation.NameAr.MinLength" xml:space="preserve">
+    <value>يجب ألا يقل الاسم بالعربية عن {MinLength} أحرف.</value>
+  </data>
+  <data name="Validation.NameAr.Required" xml:space="preserve">
+    <value>الاسم بالعربية مطلوب.</value>
+  </data>
+  <data name="Validation.NameEn.MaxLength" xml:space="preserve">
+    <value>يجب ألا يزيد الاسم بالإنجليزية على {MaxLength} حرف.</value>
+  </data>
+  <data name="Validation.NameEn.MinLength" xml:space="preserve">
+    <value>يجب ألا يقل الاسم بالإنجليزية عن {MinLength} أحرف.</value>
+  </data>
+  <data name="Validation.NameEn.Required" xml:space="preserve">
+    <value>الاسم بالإنجليزية مطلوب.</value>
+  </data>
+  <data name="Validation.Password.Digit" xml:space="preserve">
+    <value>يجب أن تحتوي كلمة المرور على رقم واحد على الأقل.</value>
+  </data>
+  <data name="Validation.Password.Lowercase" xml:space="preserve">
+    <value>يجب أن تحتوي كلمة المرور على حرف إنجليزي صغير واحد على الأقل.</value>
+  </data>
+  <data name="Validation.Password.MinLength" xml:space="preserve">
+    <value>يجب ألا يقل طول كلمة المرور عن {MinLength} أحرف.</value>
+  </data>
+  <data name="Validation.Password.Required" xml:space="preserve">
+    <value>كلمة المرور مطلوبة.</value>
+  </data>
+  <data name="Validation.Password.SpecialCharacter" xml:space="preserve">
+    <value>يجب أن تحتوي كلمة المرور على رمز خاص واحد على الأقل.</value>
+  </data>
+  <data name="Validation.Password.Uppercase" xml:space="preserve">
+    <value>يجب أن تحتوي كلمة المرور على حرف إنجليزي كبير واحد على الأقل.</value>
+  </data>
+  <data name="Validation.PreferredLanguage.Invalid" xml:space="preserve">
+    <value>اللغة المفضلة غير صالحة.</value>
+  </data>
+  <data name="Validation.PreferredLanguage.Required" xml:space="preserve">
+    <value>اللغة المفضلة مطلوبة.</value>
+  </data>
+  <data name="Validation.Role.Invalid" xml:space="preserve">
+    <value>دور المستخدم غير صالح.</value>
+  </data>
+  <data name="Validation.Role.Required" xml:space="preserve">
+    <value>دور المستخدم مطلوب.</value>
+  </data>
+  <data name="Validation.TitleAr.MaxLength" xml:space="preserve">
+    <value>يجب ألا يزيد العنوان بالعربية على {MaxLength} حرف.</value>
+  </data>
+  <data name="Validation.TitleAr.Required" xml:space="preserve">
+    <value>العنوان بالعربية مطلوب.</value>
+  </data>
+  <data name="Validation.TitleEn.MaxLength" xml:space="preserve">
+    <value>يجب ألا يزيد العنوان بالإنجليزية على {MaxLength} حرف.</value>
+  </data>
+  <data name="Validation.TitleEn.Required" xml:space="preserve">
+    <value>العنوان بالإنجليزية مطلوب.</value>
+  </data>
+</root>

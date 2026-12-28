@@ -1,9 +1,12 @@
-﻿using DonationHub.Application.Shared.ResultPattern;
-
+﻿using DonationHub.Api.Localization;
+using DonationHub.Application.Resources;
+using DonationHub.Application.Shared.ResultPattern;
+using Microsoft.Extensions.Localization;
 
 namespace DonationHub.Api.Shared;
 
-public static class ResultMapper
+// Results carry codes and keys. They become text here, in the language of the request.
+public sealed class ResultMapper(IStringLocalizer<SharedResource> localizer)
 {
     private static int MapStatusCode(ErrorType type) => type switch
     {
@@ -32,35 +35,44 @@ public static class ResultMapper
         return MapStatusCode(errors[0].Type);
     }
 
-    private static EndpointError[] MapErrors(IReadOnlyList<Error> errors)
+    private EndpointError[] MapErrors(IReadOnlyList<Error> errors)
         => errors.Select(e => new EndpointError(
                     Code: e.Code,
-                    Description: e.Description,
+                    Description: Describe(e),
                     Type: e.Type.ToString(),
                     Field: e.Field))
                 .ToArray();
 
+    // Validation errors share one code, and FluentValidation has already localized their text.
+    private string Describe(Error error)
+        => error.Type == ErrorType.Validation
+            ? error.Description
+            : localizer.GetTextOrDefault(error.Code, error.Description);
 
-    public static EndpointResponse Map(
+    private string SuccessText(string key)
+        => string.IsNullOrEmpty(key) ? key : localizer[key];
+
+
+    public EndpointResponse Map(
         RequestResponse result,
-        string successMessage = "", 
+        string successMessageKey = "", 
         int successStatusCode = 200)
     {
         ArgumentNullException.ThrowIfNull(result);
         if (result.Success)
-            return EndpointResponse.OK(successStatusCode, successMessage);
+            return EndpointResponse.OK(successStatusCode, SuccessText(successMessageKey));
 
         return EndpointResponse.Fail(
             statusCode: GetFailureStatusCode(result.Errors),
-            msg: "Request failed",
+            msg: localizer[MessageKeys.Common.RequestFailed],
             errors: MapErrors(result.Errors));
     }
 
 
-    public static EndpointResponse<TDestination> Map<TSource, TDestination>(
+    public EndpointResponse<TDestination> Map<TSource, TDestination>(
         RequestResponse<TSource> result,
         Func<TSource, TDestination> mapData,
-        string successMessage = "",
+        string successMessageKey = "",
         int successStatusCode = 200)
     {
         ArgumentNullException.ThrowIfNull(result);
@@ -68,12 +80,12 @@ public static class ResultMapper
         if (result.Success)
         {
             var data = mapData(result.Data);
-            return EndpointResponse<TDestination>.OK(data, successStatusCode, successMessage);
+            return EndpointResponse<TDestination>.OK(data, successStatusCode, SuccessText(successMessageKey));
         }
 
         return EndpointResponse<TDestination>.Fail(
             statusCode: GetFailureStatusCode(result.Errors),
-            msg: "Request failed",
+            msg: localizer[MessageKeys.Common.RequestFailed],
             errors: MapErrors(result.Errors));
     }
 }

@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Auth.AccountDeactivated" xml:space="preserve">
+    <value>This account is deactivated.</value>
+  </data>
+  <data name="Auth.EmailAlreadyExist" xml:space="preserve">
+    <value>This email is already registered.</value>
+  </data>
+  <data name="Auth.InvalidCredentials" xml:space="preserve">
+    <value>Wrong email or password.</value>
+  </data>
+  <data name="Auth.RefreshTokenInvalid" xml:space="preserve">
+    <value>Refresh token is unknown, expired or revoked.</value>
+  </data>
+  <data name="Campaign.ConcurrencyConflict" xml:space="preserve">
+    <value>This campaign was changed by someone else. Reload it and try again.</value>
+  </data>
+  <data name="Campaign.CurrencyConflict" xml:space="preserve">
+    <value>The campaign currency cannot be changed.</value>
+  </data>
+  <data name="Campaign.EndDate" xml:space="preserve">
+    <value>End date must be in the future.</value>
+  </data>
+  <data name="Campaign.EndDateInPast" xml:space="preserve">
+    <value>End date must be in the future.</value>
+  </data>
+  <data name="Campaign.GoalBelowRaised" xml:space="preserve">
+    <value>Goal amount cannot be lower than the raised amount.</value>
+  </data>
+  <data name="Campaign.InvalidGoalAmount" xml:space="preserve">
+    <value>Goal amount must be greater than zero.</value>
+  </data>
+  <data name="Campaign.NotActive" xml:space="preserve">
+    <value>Campaign is completed or expired.</value>
+  </data>
+  <data name="Campaign.NotFound" xml:space="preserve">
+    <value>Campaign not found.</value>
+  </data>
+  <data name="Campaign.Status" xml:space="preserve">
+    <value>Campaign is completed or expired.</value>
+  </data>
+  <data name="Category.DuplicateNames" xml:space="preserve">
+    <value>A category with this name already exists.</value>
+  </data>
+  <data name="Category.HasCampaigns" xml:space="preserve">
+    <value>Cannot delete a category with linked campaigns.</value>
+  </data>
+  <data name="Category.NotFound" xml:space="preserve">
+    <value>Category not found.</value>
+  </data>
+  <data name="Category.Validation" xml:space="preserve">
+    <value>Category name is required in Arabic and English.</value>
+  </data>
+  <data name="Common.FieldRequired" xml:space="preserve">
+    <value>The {0} field is required.</value>
+  </data>
+  <data name="Common.InvalidValue" xml:space="preserve">
+    <value>The value '{0}' is not valid.</value>
+  </data>
+  <data name="Common.RateLimited" xml:space="preserve">
+    <value>Too many requests.</value>
+  </data>
+  <data name="Common.RateLimitedDetail" xml:space="preserve">
+    <value>You have exceeded the rate limit for this endpoint. Slow down and retry after the Retry-After header value.</value>
+  </data>
+  <data name="Common.RequestFailed" xml:space="preserve">
+    <value>Request failed.</value>
+  </data>
+  <data name="Common.Unexpected" xml:space="preserve">
+    <value>Something went wrong.</value>
+  </data>
+  <data name="Common.ValidationFailed" xml:space="preserve">
+    <value>One or more validation errors occurred.</value>
+  </data>
+  <data name="Donation.AmountOutOfRange" xml:space="preserve">
+    <value>Donation amount is outside the allowed range.</value>
+  </data>
+  <data name="Donation.CampaignMismatch" xml:space="preserve">
+    <value>Donation does not belong to this campaign.</value>
+  </data>
+  <data name="Donation.InvalidReceiptNumber" xml:space="preserve">
+    <value>Receipt number is required.</value>
+  </data>
+  <data name="Donation.InvalidState" xml:space="preserve">
+    <value>Donation is not pending and cannot change.</value>
+  </data>
+  <data name="Donation.NotFound" xml:space="preserve">
+    <value>Donation not found.</value>
+  </data>
+  <data name="Money.InvalidAmount" xml:space="preserve">
+    <value>Money amount cannot be negative.</value>
+  </data>
+  <data name="Money.InvalidCurrency" xml:space="preserve">
+    <value>The currency is invalid or does not match.</value>
+  </data>
+  <data name="Success.Created" xml:space="preserve">
+    <value>Created successfully.</value>
+  </data>
+  <data name="Success.Deleted" xml:space="preserve">
+    <value>Deleted successfully.</value>
+  </data>
+  <data name="Success.DonationSucceeded" xml:space="preserve">
+    <value>Donation marked as succeeded.</value>
+  </data>
+  <data name="Success.LoggedIn" xml:space="preserve">
+    <value>Logged in successfully.</value>
+  </data>
+  <data name="Success.LoggedOut" xml:space="preserve">
+    <value>Logged out successfully.</value>
+  </data>
+  <data name="Success.Registered" xml:space="preserve">
+    <value>Registered successfully.</value>
+  </data>
+  <data name="Success.Updated" xml:space="preserve">
+    <value>Updated successfully.</value>
+  </data>
+  <data name="Success.UserCreated" xml:space="preserve">
+    <value>User created successfully.</value>
+  </data>
+  <data name="User.NotFound" xml:space="preserve">
+    <value>User not found.</value>
+  </data>
+  <data name="User.Unauthorized" xml:space="preserve">
+    <value>No authenticated user in the current context.</value>
+  </data>
+  <data name="Validation.Amount.Precision" xml:space="preserve">
+    <value>Amount cannot have more than 2 decimal places.</value>
+  </data>
+  <data name="Validation.BannerFileName.MaxLength" xml:space="preserve">
+    <value>Banner file name cannot be more than {MaxLength} characters.</value>
+  </data>
+  <data name="Validation.CampaignId.Required" xml:space="preserve">
+    <value>Campaign id is required.</value>
+  </data>
+  <data name="Validation.CategoryId.Required" xml:space="preserve">
+    <value>Category id is required.</value>
+  </data>
+  <data name="Validation.ConfirmPassword.Mismatch" xml:space="preserve">
+    <value>Passwords do not match.</value>
+  </data>
+  <data name="Validation.ConfirmPassword.Required" xml:space="preserve">
+    <value>Confirm password is required.</value>
+  </data>
+  <data name="Validation.Currency.Invalid" xml:space="preserve">
+    <value>Currency must be a valid currency code.</value>
+  </data>
+  <data name="Validation.Currency.Required" xml:space="preserve">
+    <value>Currency is required.</value>
+  </data>
+  <data name="Validation.DateRange.Invalid" xml:space="preserve">
+    <value>From must be earlier than or equal to To.</value>
+  </data>
+  <data name="Validation.DescriptionAr.MaxLength" xml:space="preserve">
+    <value>Arabic description cannot be more than {MaxLength} characters.</value>
+  </data>
+  <data name="Validation.DescriptionAr.Required" xml:space="preserve">
+    <value>Arabic description is required.</value>
+  </data>
+  <data name="Validation.DescriptionEn.MaxLength" xml:space="preserve">
+    <value>English description cannot be more than {MaxLength} characters.</value>
+  </data>
+  <data name="Validation.DescriptionEn.Required" xml:space="preserve">
+    <value>English description is required.</value>
+  </data>
+  <data name="Validation.Email.Invalid" xml:space="preserve">
+    <value>Invalid email format.</value>
+  </data>
+  <data name="Validation.Email.MaxLength" xml:space="preserve">
+    <value>Email cannot be more than {MaxLength} characters.</value>
+  </data>
+  <data name="Validation.Email.Required" xml:space="preserve">
+    <value>Email is required.</value>
+  </data>
+  <data name="Validation.EndDate.Required" xml:space="preserve">
+    <value>End date is required.</value>
+  </data>
+  <data name="Validation.FullName.MaxLength" xml:space="preserve">
+    <value>Full name cannot be more than {MaxLength} characters.</value>
+  </data>
+  <data name="Validation.FullName.Required" xml:space="preserve">
+    <value>Full name is required.</value>
+  </data>
+  <data name="Validation.GoalAmount.GreaterThanZero" xml:space="preserve">
+    <value>Goal amount must be greater than zero.</value>
+  </data>
+  <data name="Validation.GoalAmount.Required" xml:space="preserve">
+    <value>Goal amount is required.</value>
+  </data>
+  <data name="Validation.NameAr.MaxLength" xml:space="preserve">
+    <value>Arabic name cannot be more than {MaxLength} characters.</value>
+  </data>
+  <data name="Validation.NameAr.MinLength" xml:space="preserve">
+    <value>Arabic name must be at least {MinLength} characters long.</value>
+  </data>
+  <data name="Validation.NameAr.Required" xml:space="preserve">
+    <value>Arabic name is required.</value>
+  </data>
+  <data name="Validation.NameEn.MaxLength" xml:space="preserve">
+    <value>English name cannot be more than {MaxLength} characters.</value>
+  </data>
+  <data name="Validation.NameEn.MinLength" xml:space="preserve">
+    <value>English name must be at least {MinLength} characters long.</value>
+  </data>
+  <data name="Validation.NameEn.Required" xml:space="preserve">
+    <value>English name is required.</value>
+  </data>
+  <data name="Validation.Password.Digit" xml:space="preserve">
+    <value>Password must contain at least one digit.</value>
+  </data>
+  <data name="Validation.Password.Lowercase" xml:space="preserve">
+    <value>Password must contain at least one lowercase letter.</value>
+  </data>
+  <data name="Validation.Password.MinLength" xml:space="preserve">
+    <value>Password must be at least {MinLength} characters long.</value>
+  </data>
+  <data name="Validation.Password.Required" xml:space="preserve">
+    <value>Password is required.</value>
+  </data>
+  <data name="Validation.Password.SpecialCharacter" xml:space="preserve">
+    <value>Password must contain at least one special character.</value>
+  </data>
+  <data name="Validation.Password.Uppercase" xml:space="preserve">
+    <value>Password must contain at least one uppercase letter.</value>
+  </data>
+  <data name="Validation.PreferredLanguage.Invalid" xml:space="preserve">
+    <value>Preferred language must be a valid language.</value>
+  </data>
+  <data name="Validation.PreferredLanguage.Required" xml:space="preserve">
+    <value>Preferred language is required.</value>
+  </data>
+  <data name="Validation.Role.Invalid" xml:space="preserve">
+    <value>User role must be a valid role.</value>
+  </data>
+  <data name="Validation.Role.Required" xml:space="preserve">
+    <value>User role is required.</value>
+  </data>
+  <data name="Validation.TitleAr.MaxLength" xml:space="preserve">
+    <value>Arabic title cannot be more than {MaxLength} characters.</value>
+  </data>
+  <data name="Validation.TitleAr.Required" xml:space="preserve">
+    <value>Arabic title is required.</value>
+  </data>
+  <data name="Validation.TitleEn.MaxLength" xml:space="preserve">
+    <value>English title cannot be more than {MaxLength} characters.</value>
+  </data>
+  <data name="Validation.TitleEn.Required" xml:space="preserve">
+    <value>English title is required.</value>
+  </data>
+</root>
