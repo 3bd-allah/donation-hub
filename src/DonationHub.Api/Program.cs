@@ -15,10 +15,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using Microsoft.OpenApi;
 using Scalar.AspNetCore;
-using System.Globalization;
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
-using System.Threading.RateLimiting;
 
 namespace DonationHub.Api;
 public class Program
@@ -122,99 +118,7 @@ public class Program
             })
             .AddOpenApi();
 
-        builder.Services.AddOptions<RateLimitOptions>()
-            .BindConfiguration(RateLimitOptions.RateLimitSection)
-            .ValidateDataAnnotations()
-            .ValidateOnStart();
-
-        builder.Services.AddRateLimiter(options =>
-        {
-            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-            
-            var rateLimitOptions = builder.Configuration
-                                    .GetSection(RateLimitOptions.RateLimitSection)
-                                    .Get<RateLimitOptions>()!;
-
-            options.OnRejected = async (context, cancellationToken) =>
-            {
-                var httpContext = context.HttpContext;
-
-                if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
-                {
-                    httpContext.Response.Headers.RetryAfter =
-                        ((int)retryAfter.TotalSeconds).ToString(NumberFormatInfo.InvariantInfo);
-                }
-
-                var localizer = httpContext.RequestServices
-                    .GetRequiredService<IStringLocalizer<SharedResource>>();
-
-                var problem = new ProblemDetails
-                {
-                    Type = "https://datatracker.ietf.org/doc/html/rfc6585#section-4",
-                    Title = localizer[MessageKeys.Common.RateLimited],
-                    Status = StatusCodes.Status429TooManyRequests,
-                    Detail = localizer[MessageKeys.Common.RateLimitedDetail],
-                    Instance = httpContext.Request.Path
-                };
-                problem.Extensions["traceId"] = httpContext.TraceIdentifier;
-                problem.Extensions["code"] = "Common.RateLimited";
-
-                httpContext.Response.ContentType = "application/problem+json";
-                await httpContext.Response.WriteAsJsonAsync(problem, cancellationToken);
-            };
-
-            // Global
-            options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>( context =>
-            {
-                return RateLimitPartition.GetTokenBucketLimiter(
-                   context.Connection.RemoteIpAddress?.ToString() ?? "unknow",
-                   _ =>
-                   {
-                       return new TokenBucketRateLimiterOptions()
-                       {
-                           TokenLimit = rateLimitOptions.Global,
-                           TokensPerPeriod = 10,
-                           ReplenishmentPeriod = TimeSpan.FromMinutes(1),
-                           AutoReplenishment = true
-                       };
-                   });
-            });
-
-            // Authentication
-            options.AddPolicy(RateLimitingPolicyNames.Authentication, context =>
-            {
-                return RateLimitPartition.GetSlidingWindowLimiter(
-                    context.Connection.RemoteIpAddress?.ToString() ?? "anonymus",
-                    _ =>
-                    {
-                        return new SlidingWindowRateLimiterOptions()
-                        {
-                            PermitLimit = rateLimitOptions.AuthMaxRequests,
-                            Window = TimeSpan.FromMinutes(1),
-                            SegmentsPerWindow = 6
-                        };
-                    }); 
-            });
-
-            // Donations
-            options.AddPolicy(RateLimitingPolicyNames.Donations, context =>
-            {
-                var userId = context.User.FindFirstValue(JwtRegisteredClaimNames.Sub);
-                return RateLimitPartition.GetFixedWindowLimiter(
-                    userId ?? "anonymus",
-                    _ =>
-                    {
-                        return new FixedWindowRateLimiterOptions()
-                        {
-                            PermitLimit = rateLimitOptions.DonationsMaxRequests,
-                            Window = TimeSpan.FromMinutes(1),
-                            QueueLimit =5,
-                            QueueProcessingOrder = QueueProcessingOrder.OldestFirst
-                        };
-                    });
-            });
-
-        });
+        builder.Services.AddApiRateLimiting();
 
         var app = builder.Build();
 

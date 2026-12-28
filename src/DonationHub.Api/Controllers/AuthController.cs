@@ -1,4 +1,5 @@
-﻿using DonationHub.Api.Shared;
+﻿using DonationHub.Api.RateLimiting;
+using DonationHub.Api.Shared;
 using DonationHub.Api.ViewModels.Authentication.Requests;
 using DonationHub.Api.ViewModels.Authentication.Responses;
 using DonationHub.Application.Features.Authentication.CurrentProfile;
@@ -10,12 +11,14 @@ using DonationHub.Application.Resources;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace DonationHub.Api.Controllers;
 
 public class AuthController(ISender sender) : BaseController
 {
     [AllowAnonymous]
+    [EnableRateLimiting(RateLimitingPolicyNames.Authentication)]
     [HttpPost("register")]
     public async Task<ActionResult<EndpointResponse>> Register(RegisterRequestViewModel registerVM, CancellationToken ct)
     {
@@ -35,6 +38,7 @@ public class AuthController(ISender sender) : BaseController
     }
 
     [AllowAnonymous]
+    [EnableRateLimiting(RateLimitingPolicyNames.Authentication)]
     [HttpPost("login")]
     public async Task<ActionResult<EndpointResponse<LoginResponseViewModel>>> Login(
         LoginRequestViewModel loginViewModel, 
@@ -59,6 +63,7 @@ public class AuthController(ISender sender) : BaseController
     }
 
     [AllowAnonymous]
+    [EnableRateLimiting(RateLimitingPolicyNames.Authentication)]
     [HttpPost("refresh")]
     public async Task<ActionResult<EndpointResponse<RefreshResponseViewModel>>> Refresh(
         RefreshRequestViewModel request,
