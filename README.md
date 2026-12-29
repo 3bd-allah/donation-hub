@@ -160,6 +160,25 @@ Supported cultures are `en` (default) and `ar`. `UseRequestLocalization` picks o
 | GET | `/api/v1/categories`, `/api/v1/categories/{id}` | Public, one language |
 | GET | `/api/v1/categories/admin`, `/api/v1/categories/admin/{id}` | Admin, both languages |
 
+### CORS (Sprint 3)
+
+One named policy (`CorsPolicyNames.Frontend`) applies to every endpoint. Its origins come from `Cors:AllowedOrigins`, bound to `CorsOptions` and validated on startup.
+
+- **An empty or invalid list stops the application.** `appsettings.json` lists the usual local frontend ports. A deployed environment must replace them. Configuration merges arrays by index, so `Cors__AllowedOrigins__0=https://app.example.com` replaces only the first entry and the other localhost origins stay allowed; override every index.
+- **Origins are exact:** `scheme://host[:port]`, with no wildcard, path or trailing slash.
+- **Explicit methods and headers.** Methods: `GET`, `POST`, `PUT`, `DELETE`. Request headers: `Authorization`, `Content-Type`, `Accept-Language`. Exposed response headers: `Retry-After`, `Location`. An endpoint that needs another verb or header must add it to the policy.
+- **No `AllowCredentials()`.** Tokens are sent in the `Authorization` header, not in cookies.
+- **Pipeline order.** `UseCors` runs before authentication and rate limiting, because a preflight `OPTIONS` request has no token, and the browser can only read a `401` or `429` that carries CORS headers.
+
+CORS is not server security. Only browsers enforce it; Postman and curl ignore it, so authentication and authorization still protect the API.
+
+**Try it.** The first request returns `Access-Control-Allow-Origin`, the second does not:
+
+```bash
+curl -i -H "Origin: http://localhost:3000" http://localhost:3000/api/v1/categories
+curl -i -H "Origin: https://evil.example" http://localhost:3000/api/v1/categories
+```
+
 ### CancellationToken
 
 The request cancellation token should be forwarded from the controller through MediatR, handlers, repositories, and EF Core asynchronous operations.

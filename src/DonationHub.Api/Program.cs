@@ -1,4 +1,5 @@
 using Asp.Versioning;
+using DonationHub.Api.Cors;
 using DonationHub.Api.Exceptions;
 using DonationHub.Api.Infrastructure;
 using DonationHub.Api.Localization;
@@ -120,6 +121,8 @@ public class Program
 
         builder.Services.AddApiRateLimiting();
 
+        builder.Services.AddApiCors();
+
         var app = builder.Build();
 
         // First, so everything after it sees the request culture, including the exception handler.
@@ -153,6 +156,8 @@ public class Program
         app.UseHttpsRedirection();
         app.UseRouting();
 
+        // Before authentication and rate limiting: a preflight has no token, and 401/429 responses need CORS headers too.
+        app.UseCors(CorsPolicyNames.Frontend);
 
         app.UseAuthentication();
         app.UseRateLimiter();
