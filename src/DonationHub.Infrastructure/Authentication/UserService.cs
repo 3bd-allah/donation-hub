@@ -16,7 +16,7 @@ public class UserService(
             return null;
 
         var userRoles = await userManager.GetRolesAsync(user);
-        return new UserDataDto(user.Id, user.Email!, user.FullName, userRoles, user.IsActive);
+        return new UserDataDto(user.Id, FullName: user.FullName, Email: user.Email!, userRoles, user.IsActive);
     }
 
     public async Task<bool> IsUserActiveAsync(Guid id)
