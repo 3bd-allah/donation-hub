@@ -86,11 +86,13 @@ public static class RateLimitingExtensions
     {
         var httpContext = context.HttpContext;
 
-        if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
-        {
-            httpContext.Response.Headers.RetryAfter =
-                ((int)retryAfter.TotalSeconds).ToString(NumberFormatInfo.InvariantInfo);
-        }
+        // The sliding window limiter gives no RetryAfter, so fall back to the full window.
+        var wait = context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter)
+            ? retryAfter
+            : TimeSpan.FromMinutes(1);
+
+        httpContext.Response.Headers.RetryAfter =
+            ((int)Math.Ceiling(wait.TotalSeconds)).ToString(NumberFormatInfo.InvariantInfo);
 
         var localizer = httpContext.RequestServices
             .GetRequiredService<IStringLocalizer<SharedResource>>();
