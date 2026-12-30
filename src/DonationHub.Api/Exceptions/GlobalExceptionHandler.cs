@@ -10,12 +10,17 @@ namespace DonationHub.Api.Exceptions;
 
 public sealed class GlobalExceptionHandler(
     IProblemDetailsService problemDetailsService,
-    IStringLocalizer<SharedResource> localizer) : IExceptionHandler
+    IStringLocalizer<SharedResource> localizer,
+    ILogger<GlobalExceptionHandler> logger) : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
 
         var problemDetails = MapExceptionToProblemDetails(exception);
+
+        // ASP.NET Core does not log an exception that a handler has handled, so server errors are logged here.
+        if (problemDetails.Status >= StatusCodes.Status500InternalServerError)
+            logger.LogError(exception, "Unhandled exception. TraceId: {TraceId}", httpContext.TraceIdentifier);
 
         httpContext.Response.StatusCode = problemDetails.Status!.Value;
         await problemDetailsService.WriteAsync(new ProblemDetailsContext()
@@ -44,12 +49,14 @@ public sealed class GlobalExceptionHandler(
         }
         else
         {
-            return new ProblemDetails()
+            // The exception message can contain internal details, so it goes to the log and never to the client.
+            var problemDetails = new ProblemDetails
             {
                 Title = localizer[MessageKeys.Common.Unexpected],
                 Status = StatusCodes.Status500InternalServerError,
-                Detail = exception.Message,
             };
+            problemDetails.Extensions["code"] = MessageKeys.Common.Unexpected;
+            return problemDetails;
         }
     }
 
@@ -64,7 +71,7 @@ public sealed class GlobalExceptionHandler(
             ExceptionType.UnprocessableEntity => (StatusCodes.Status422UnprocessableEntity, baseException.Message, baseException.Code),
             ExceptionType.Failure => (StatusCodes.Status500InternalServerError, baseException.Message, baseException.Code),
             ExceptionType.Unauthorized => (StatusCodes.Status401Unauthorized, baseException.Message, baseException.Code),
-            _=> (500, localizer[MessageKeys.Common.Unexpected], "Request Failed")
+            _=> (500, localizer[MessageKeys.Common.Unexpected], MessageKeys.Common.Unexpected)
         };
     }
 }

@@ -150,7 +150,6 @@ public class Program
         // Configure the HTTP request pipeline.
         if (app.Environment.IsDevelopment())
         {
-            app.UseDeveloperExceptionPage(); // for development debuging 
             await using (var scope = app.Services.CreateAsyncScope())
             {
                 var dbContext = scope.ServiceProvider
