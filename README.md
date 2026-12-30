@@ -319,7 +319,7 @@ An attribute cannot do the second check, because it runs before the resource is 
 
 ### Optimistic concurrency on campaign edits
 
-The client sends back the last `rowVersion` it received. If the campaign has changed since then, the handler returns `409 Campaign.ConcurrencyConflict`. The column is also an EF Core concurrency token (`IsRowVersion()`), so the database rejects a write that slips in between loading and saving.
+The client sends back the last `rowVersion` it received. If the campaign has changed since then, the handler returns `409 Campaign.ConcurrencyConflict`. The column is also an EF Core concurrency token (`IsRowVersion()`), so the database rejects a write that slips in between loading and saving. EF Core reports that as an exception after the handler has finished, and `ConcurrencyExceptionHandler` turns it into the same `409`.
 
 Edits to one campaign rarely collide, so detecting a conflict is cheaper than locking the row.
 
@@ -529,6 +529,5 @@ Do not upgrade MediatR, Moq or FluentAssertions without a mentor's approval. The
 ## Known limitations
 
 - **MediatR version.** The project references 14.2.0. The program requires `[12.5.0]`.
-- **Simultaneous campaign edits.** An outdated `rowVersion` returns `409`. If two saves collide at the same instant, `DbUpdateConcurrencyException` is not caught and the response is `500`.
 - **Soft-deleted campaigns.** Their donations are hidden from the list endpoints, but `GET /donations/{id}` still returns them.
 - **Docker** is used only for Redis. The API's `Dockerfile` does not build yet. Full Docker support is planned for Sprint 6.

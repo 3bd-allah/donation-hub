@@ -61,6 +61,8 @@ public class Program
             };
         });
 
+        // Order matters: the first handler that returns true wins, so the global one is last.
+        builder.Services.AddExceptionHandler<ConcurrencyExceptionHandler>();
         builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
         builder.Services.AddScoped<ICurrentUser, CurrentUser>();
