@@ -98,6 +98,11 @@ public static class DependencyInjection
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
+        // No ValidateOnStart: only the seeder reads these, in Development, so Production does not need them.
+        services.AddOptions<SeedTestUsersOptions>()
+            .BindConfiguration(SeedTestUsersOptions.SeedTestUsersSection)
+            .ValidateDataAnnotations();
+
         services.AddOptions<DonationOptions>()
             .BindConfiguration(DonationOptions.DonationSection)
             .ValidateDataAnnotations()

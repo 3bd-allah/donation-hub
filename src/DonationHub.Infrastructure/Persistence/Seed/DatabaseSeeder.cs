@@ -14,7 +14,8 @@ public class DatabaseSeeder(
     TimeProvider timeProvider,
     UserManager<ApplicationUser> userManager,
     RoleManager<ApplicationRole> roleManager,
-    IOptions<SeedAdminOptions> adminOptions)
+    IOptions<SeedAdminOptions> adminOptions,
+    IOptions<SeedTestUsersOptions> testUsersOptions)
 {
 
     public async Task SeedAsync()
@@ -28,37 +29,26 @@ public class DatabaseSeeder(
 
     private async Task SeedTestUsersAsync()
     {
-        var isTestersExist = await userManager.Users
-            .AnyAsync(u => u.Email == "user@test.com" || u.Email == "manager@test.com");
+        var options = testUsersOptions.Value;
 
-        if (!isTestersExist)
+        await SeedTestUserAsync(options.DonorEmail, "Test User", "en", options.DonorPassword, Roles.Donor);
+        await SeedTestUserAsync(options.CampaignManagerEmail, "Test Campaign Manager", "ar", options.CampaignManagerPassword, Roles.CampaignManager);
+    }
+
+    private async Task SeedTestUserAsync(string email, string fullName, string language, string password, Roles role)
+    {
+        var user = await userManager.FindByEmailAsync(email);
+
+        if (user is null)
         {
-            var donor = ApplicationUser.Create("user@test.com", "Test User", "en");
-            var campaignManager = ApplicationUser.Create("manager@test.com", "Test Campaign Manager", "ar");
-            
-            var result1 = await userManager.CreateAsync(donor, "Testuser123!");
-            EnsureSucceeded(result1);
-            var result2 = await userManager.CreateAsync(campaignManager, "Testmanager123!");
-            EnsureSucceeded(result2);
-
-            if (!await userManager.IsInRoleAsync(donor, Roles.Donor.ToString()))
-            {
-                var result = await userManager.AddToRoleAsync(
-                    donor,
-                    Roles.Donor.ToString());
-                EnsureSucceeded(result);
-            }
-
-            if (!await userManager.IsInRoleAsync(campaignManager, Roles.CampaignManager.ToString()))
-            {
-                var result = await userManager.AddToRoleAsync(
-                    campaignManager,
-                    Roles.CampaignManager.ToString());
-                EnsureSucceeded(result);
-            }
+            user = ApplicationUser.Create(email, fullName, language);
+            EnsureSucceeded(await userManager.CreateAsync(user, password));
         }
 
+        if (!await userManager.IsInRoleAsync(user, role.ToString()))
+            EnsureSucceeded(await userManager.AddToRoleAsync(user, role.ToString()));
     }
+
     private async Task SeedCategoriesAsync()
     {
         var categories = new[]
