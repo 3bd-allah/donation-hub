@@ -25,6 +25,8 @@ public static class MessageKeys
         public const string PasswordSpecialCharacter = "Validation.Password.SpecialCharacter";
         public const string ConfirmPasswordRequired = "Validation.ConfirmPassword.Required";
         public const string ConfirmPasswordMismatch = "Validation.ConfirmPassword.Mismatch";
+        public const string RefreshTokenRequired = "Validation.RefreshToken.Required";
+        public const string RefreshTokenInvalid = "Validation.RefreshToken.Invalid";
         public const string RoleRequired = "Validation.Role.Required";
         public const string RoleInvalid = "Validation.Role.Invalid";
         public const string PreferredLanguageRequired = "Validation.PreferredLanguage.Required";

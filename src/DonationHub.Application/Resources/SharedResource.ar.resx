@@ -249,6 +249,12 @@
   <data name="Validation.PreferredLanguage.Required" xml:space="preserve">
     <value>اللغة المفضلة مطلوبة.</value>
   </data>
+  <data name="Validation.RefreshToken.Invalid" xml:space="preserve">
+    <value>صيغة رمز التحديث غير صالحة.</value>
+  </data>
+  <data name="Validation.RefreshToken.Required" xml:space="preserve">
+    <value>رمز التحديث مطلوب.</value>
+  </data>
   <data name="Validation.Role.Invalid" xml:space="preserve">
     <value>دور المستخدم غير صالح.</value>
   </data>

@@ -249,6 +249,12 @@
   <data name="Validation.PreferredLanguage.Required" xml:space="preserve">
     <value>Preferred language is required.</value>
   </data>
+  <data name="Validation.RefreshToken.Invalid" xml:space="preserve">
+    <value>Refresh token is not in a valid format.</value>
+  </data>
+  <data name="Validation.RefreshToken.Required" xml:space="preserve">
+    <value>Refresh token is required.</value>
+  </data>
   <data name="Validation.Role.Invalid" xml:space="preserve">
     <value>User role must be a valid role.</value>
   </data>
