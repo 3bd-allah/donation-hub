@@ -18,8 +18,14 @@
   <data name="Auth.EmailAlreadyExist" xml:space="preserve">
     <value>هذا البريد الإلكتروني مسجّل بالفعل.</value>
   </data>
+  <data name="Auth.Forbidden" xml:space="preserve">
+    <value>ليس لديك صلاحية لتنفيذ هذا الإجراء.</value>
+  </data>
   <data name="Auth.InvalidCredentials" xml:space="preserve">
     <value>البريد الإلكتروني أو كلمة المرور غير صحيحة.</value>
+  </data>
+  <data name="Auth.Unauthorized" xml:space="preserve">
+    <value>يجب تسجيل الدخول للمتابعة.</value>
   </data>
   <data name="Auth.RefreshTokenInvalid" xml:space="preserve">
     <value>رمز التحديث غير معروف أو منتهي الصلاحية أو ملغى.</value>
@@ -65,6 +71,9 @@
   </data>
   <data name="Common.FieldRequired" xml:space="preserve">
     <value>الحقل {0} مطلوب.</value>
+  </data>
+  <data name="Common.InvalidFormat" xml:space="preserve">
+    <value>القيمة مفقودة أو صيغتها غير صحيحة.</value>
   </data>
   <data name="Common.InvalidValue" xml:space="preserve">
     <value>القيمة '{0}' غير صالحة.</value>

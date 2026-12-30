@@ -18,8 +18,14 @@
   <data name="Auth.EmailAlreadyExist" xml:space="preserve">
     <value>This email is already registered.</value>
   </data>
+  <data name="Auth.Forbidden" xml:space="preserve">
+    <value>You do not have permission to do this.</value>
+  </data>
   <data name="Auth.InvalidCredentials" xml:space="preserve">
     <value>Wrong email or password.</value>
+  </data>
+  <data name="Auth.Unauthorized" xml:space="preserve">
+    <value>You must log in to continue.</value>
   </data>
   <data name="Auth.RefreshTokenInvalid" xml:space="preserve">
     <value>Refresh token is unknown, expired or revoked.</value>
@@ -65,6 +71,9 @@
   </data>
   <data name="Common.FieldRequired" xml:space="preserve">
     <value>The {0} field is required.</value>
+  </data>
+  <data name="Common.InvalidFormat" xml:space="preserve">
+    <value>The value is missing or has the wrong format.</value>
   </data>
   <data name="Common.InvalidValue" xml:space="preserve">
     <value>The value '{0}' is not valid.</value>

@@ -1,6 +1,7 @@
 using Asp.Versioning;
 using DonationHub.Api.Cors;
 using DonationHub.Api.Exceptions;
+using DonationHub.Api.Filters;
 using DonationHub.Api.Infrastructure;
 using DonationHub.Api.Localization;
 using DonationHub.Api.RateLimiting;
@@ -26,7 +27,7 @@ public class Program
         var builder = WebApplication.CreateBuilder(args);
 
         // Add services to the container.
-        builder.Services.AddControllers()
+        builder.Services.AddControllers(options => options.Filters.Add<ProblemDetailsResultFilter>())
             .AddDataAnnotationsLocalization(options =>
                 options.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(SharedResource)));
 
@@ -37,12 +38,25 @@ public class Program
         {
             options.CustomizeProblemDetails = context =>
             {
-                context.ProblemDetails.Extensions["traceId"] = context.HttpContext.TraceIdentifier;
+                var problem = context.ProblemDetails;
+                problem.Extensions["traceId"] = context.HttpContext.TraceIdentifier;
 
-                if (context.ProblemDetails is HttpValidationProblemDetails or ValidationProblemDetails)
+                (string Code, string TitleKey)? general = problem switch
                 {
-                    context.ProblemDetails.Title = context.HttpContext.RequestServices
-                        .GetRequiredService<IStringLocalizer<SharedResource>>()[MessageKeys.Common.ValidationFailed];
+                    HttpValidationProblemDetails or ValidationProblemDetails =>
+                        ("Validation.Failed", MessageKeys.Common.ValidationFailed),
+                    { Status: StatusCodes.Status401Unauthorized } =>
+                        (MessageKeys.Auth.Unauthorized, MessageKeys.Auth.Unauthorized),
+                    { Status: StatusCodes.Status403Forbidden } =>
+                        (MessageKeys.Auth.Forbidden, MessageKeys.Auth.Forbidden),
+                    _ => null
+                };
+
+                // Exceptions already carry their own code, so it is never overwritten.
+                if (general is { } value && problem.Extensions.TryAdd("code", value.Code))
+                {
+                    var localizer = context.HttpContext.RequestServices.GetRequiredService<IStringLocalizer<SharedResource>>();
+                    problem.Title = localizer[value.TitleKey];
                 }
             };
         });
@@ -129,6 +143,10 @@ public class Program
         app.UseRequestLocalization();
 
         app.UseExceptionHandler();
+
+        // Gives empty error responses, such as 401 and 403 from the authorization middleware, a ProblemDetails body.
+        app.UseStatusCodePages();
+
         // Configure the HTTP request pipeline.
         if (app.Environment.IsDevelopment())
         {

@@ -3,6 +3,13 @@ namespace DonationHub.Application.Resources;
 // Keys of the texts in SharedResource.resx that are not error codes.
 public static class MessageKeys
 {
+    // General 401 and 403, used when a request is rejected before it reaches a handler.
+    public static class Auth
+    {
+        public const string Unauthorized = "Auth.Unauthorized";
+        public const string Forbidden = "Auth.Forbidden";
+    }
+
     public static class Validation
     {
         public const string EmailRequired = "Validation.Email.Required";
@@ -68,6 +75,7 @@ public static class MessageKeys
         public const string RateLimited = "Common.RateLimited";
         public const string RateLimitedDetail = "Common.RateLimitedDetail";
         public const string FieldRequired = "Common.FieldRequired";
+        public const string InvalidFormat = "Common.InvalidFormat";
         public const string InvalidValue = "Common.InvalidValue";
     }
 }
